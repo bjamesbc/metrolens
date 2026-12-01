@@ -49,6 +49,14 @@ export default defineConfig(
     },
   },
 
+  {
+    files: ['apps/api/**/*.ts'],
+    rules: {
+      // A NestJS module is an empty class whose meaning is in its decorator.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+    },
+  },
+
   // Last, so it can switch off any rule that would fight Prettier over formatting.
   prettier,
 );

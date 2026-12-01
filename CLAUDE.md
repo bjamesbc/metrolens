@@ -29,6 +29,7 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm format` / `pnpm format:check`: apply or verify Prettier formatting.
 - `pnpm test`: run every package's tests.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
+- `pnpm build` then `pnpm --filter @metrolens/api start`: run the API on port 3000 (`PORT` overrides it); `GET /health` reports status, version and commit.
 - `pnpm --filter <package> add <dep>`: add a dependency to one package (`pnpm add -Dw <dep>` for a root tool).
 
 CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. Not available yet: `pnpm dev`, `pnpm evals`, `docker compose up -d`. Add each here in the PR that introduces it.
