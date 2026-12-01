@@ -29,11 +29,11 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm format` / `pnpm format:check`: apply or verify Prettier formatting.
 - `pnpm test`: run every package's tests.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
-- `pnpm build` then `pnpm --filter @metrolens/api start`: run the API on port 3000 (`PORT` overrides it); `GET /health` reports status, version and commit.
-- `pnpm --filter @metrolens/web dev`: run the web app on http://localhost:5173 with hot reload. It calls the API at `VITE_API_URL` (default `http://localhost:3000`), so start the API too.
+- `pnpm dev`: run the API (http://localhost:3000) and the web app (http://localhost:5173) together, rebuilding and restarting on save. Optional settings go in `.env` at the repo root; see `.env.example`.
+- `pnpm build` then `pnpm --filter @metrolens/api start`: run the compiled API once, as the container does.
 - `pnpm --filter <package> add <dep>`: add a dependency to one package (`pnpm add -Dw <dep>` for a root tool).
 
-CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. Not available yet: `pnpm dev`, `pnpm evals`, `docker compose up -d`. Add each here in the PR that introduces it.
+CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. Not available yet: `pnpm evals`, `docker compose up -d`. Add each here in the PR that introduces it.
 
 ## How we work
 - Plan before code. Plan one milestone at a time from `docs/roadmap.md`; detail a slice only when starting it. Keep plans short.

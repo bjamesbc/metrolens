@@ -80,6 +80,14 @@ pnpm install
 pnpm test
 ```
 
+To run the API and the web app together, with reload on save:
+
+```sh
+pnpm dev
+```
+
+Then open http://localhost:5173. No configuration is needed; `.env.example` lists the optional settings.
+
 Other checks: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm format:check`. CI runs all of them on every pull request.
 
 ## How this is built
