@@ -20,7 +20,18 @@ Optimize for clarity over cleverness: code, commit messages and PR descriptions 
 pnpm workspaces + Turborepo · TypeScript strict · Node LTS (pinned in the repo) · NestJS · Zod 4 · Drizzle + Postgres/pgvector (Neon in prod, Docker locally) · `@anthropic-ai/sdk` · `@modelcontextprotocol/sdk` · React 19 + Vite + TanStack Query + Chart.js (react-chartjs-2) · Storybook · Vitest + Testing Library + Testcontainers · Playwright (a few e2e flows) · OpenTelemetry → Honeycomb · Sentry · Terraform (azurerm) → Azure Container Apps + Container Registry + Static Web Apps + Key Vault · GitHub Actions with OIDC. Remote MCP auth and web sign-in use a hosted authorization server; the API only validates tokens.
 
 ## Commands
-Fill these in as the repo is set up (`pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm evals`, `docker compose up -d`). Keep this section current.
+Run from the repo root. Use pnpm only; never `npm install`.
+
+- `pnpm install`: install everything for every workspace package.
+- `pnpm build`: compile all packages, dependencies first.
+- `pnpm typecheck`: type-check all packages.
+- `pnpm lint`: ESLint for the whole repo, including the core import boundary.
+- `pnpm format` / `pnpm format:check`: apply or verify Prettier formatting.
+- `pnpm test`: run every package's tests.
+- `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
+- `pnpm --filter <package> add <dep>`: add a dependency to one package (`pnpm add -Dw <dep>` for a root tool).
+
+CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. Not available yet: `pnpm dev`, `pnpm evals`, `docker compose up -d`. Add each here in the PR that introduces it.
 
 ## How we work
 - Plan before code. Plan one milestone at a time from `docs/roadmap.md`; detail a slice only when starting it. Keep plans short.
