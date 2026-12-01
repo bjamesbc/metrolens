@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Vite, not Node, resolves imports here, so follow the bundler's rules.
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+
+    // Browser code: add the DOM types that the base config leaves out.
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+
+    // Vite produces the output; TypeScript only checks types.
+    "noEmit": true
+  },
+  "include": ["src"]
+}

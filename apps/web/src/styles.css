@@ -1,0 +1,26 @@
+/* Placeholder styling. Design tokens and the real theme arrive with the dashboard. */
+:root {
+  /* Follow the visitor's light or dark preference using the browser's own colours. */
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 0.5rem;
+  font-family: ui-monospace, monospace;
+}
