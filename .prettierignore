@@ -1,0 +1,8 @@
+# Generated
+pnpm-lock.yaml
+dist/
+.turbo/
+coverage/
+
+# Prose and tables are formatted by hand
+*.md

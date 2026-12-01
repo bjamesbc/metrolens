@@ -1,0 +1,14 @@
+{
+  "name": "@metrolens/tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tests for repo-wide tooling rules, such as the core import boundary",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "eslint": "^10.15.0"
+  }
+}
