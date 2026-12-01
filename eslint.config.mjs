@@ -1,0 +1,54 @@
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import prettier from 'eslint-config-prettier';
+import tseslint from 'typescript-eslint';
+
+/**
+ * packages/core is the framework-free centre of the system. Everything listed
+ * here belongs in an adapter (apps/*, packages/db), which implements a port
+ * that core defines. See CLAUDE.md, "Architecture rules".
+ */
+const CORE_FORBIDDEN_IMPORTS = [
+  { group: ['@nestjs/*'], message: 'NestJS belongs in apps/api.' },
+  {
+    group: ['drizzle-orm', 'drizzle-orm/*', 'pg'],
+    message: 'Database access belongs in packages/db.',
+  },
+  { group: ['@anthropic-ai/*'], message: 'The Anthropic SDK belongs in the agent adapter.' },
+  { group: ['@modelcontextprotocol/*'], message: 'The MCP SDK belongs in the MCP adapters.' },
+  {
+    group: ['react', 'react-dom', 'react/*', 'react-dom/*'],
+    message: 'UI code belongs in apps/web or packages/ui.',
+  },
+];
+
+export default defineConfig(
+  globalIgnores(['**/dist/**', '**/node_modules/**', '**/.turbo/**', '**/coverage/**']),
+
+  js.configs.recommended,
+
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: {
+      // Type-aware rules read each package's own tsconfig.json.
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+  },
+
+  {
+    // Config files sit outside every tsconfig, so they get the non-type-aware rules only.
+    files: ['**/*.config.ts'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+
+  {
+    files: ['packages/core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: CORE_FORBIDDEN_IMPORTS }],
+    },
+  },
+
+  // Last, so it can switch off any rule that would fight Prettier over formatting.
+  prettier,
+);
