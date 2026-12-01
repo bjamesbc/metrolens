@@ -1,0 +1,89 @@
+# MetroLens
+
+An open-source AI analyst for US metro housing data. Ask a question such as "Is Phoenix cooling faster than Tampa?" and an agent answers from public data, with the numbers, a chart and the sources it used.
+
+> **Status: early development.** The repository foundation is in place (workspace, strict TypeScript, linting, CI). The product features described in the [roadmap](docs/roadmap.md) are not built yet.
+
+## The idea
+
+One framework-free TypeScript core holds the domain and every query. Three thin adapters sit on top of it:
+
+- a REST API (NestJS),
+- a tool-calling agent (Claude),
+- an MCP server, so Claude Desktop and other MCP clients can query the same data.
+
+Each tool is defined once, as a Zod schema in the core, and every adapter derives its contract from that single definition. A lint rule, with a test behind it, stops framework code from entering the core.
+
+### Planned architecture
+
+```mermaid
+flowchart LR
+  subgraph clients["Clients"]
+    web["Web app (React)"]
+    desktop["Claude Desktop"]
+    other["Other MCP clients"]
+  end
+
+  subgraph api["apps/api (NestJS)"]
+    rest["REST endpoints"]
+    agent["Agent endpoint"]
+    mcp["MCP server over HTTP"]
+  end
+
+  stdio["Local MCP package (stdio)"]
+  core["packages/core: domain, query handlers, Zod tool contracts"]
+  db["packages/db (Drizzle)"]
+  pg[("Postgres + pgvector")]
+  ingestion["apps/ingestion"]
+  sources["FHFA, BLS, Census, FRED"]
+  claude["Anthropic API"]
+
+  web --> rest
+  web --> agent
+  other --> mcp
+  desktop --> stdio
+  stdio -. "public REST API" .-> rest
+
+  rest --> core
+  agent --> core
+  mcp --> core
+  agent --> claude
+
+  core -- "repository ports" --> db
+  db --> pg
+  sources --> ingestion
+  ingestion --> pg
+```
+
+Every arrow into `packages/core` is an adapter calling the same query handlers. The core defines the repository interfaces it needs, and `packages/db` implements them, so the core never imports a database library. The local MCP package has no database, so it reaches the data through the public REST API.
+
+Scope, the reasoning behind this design and the milestones are in [docs/roadmap.md](docs/roadmap.md).
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `packages/core` | Domain and application layer. No framework imports. |
+| `tooling` | Tests for repo-wide rules, such as the core import boundary. |
+| `docs/roadmap.md` | What is planned and in what order. |
+
+More packages and apps appear here as the milestones land.
+
+## Getting started
+
+Requires Node 24 and pnpm 10.
+
+```sh
+pnpm install
+pnpm test
+```
+
+Other checks: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm format:check`. CI runs all of them on every pull request.
+
+## How this is built
+
+Changes land through small pull requests into a protected `main`, each with passing CI. The code is written with AI assistance (Claude Code) and reviewed by me before it merges; the commit trailers say so.
+
+## License
+
+[MIT](LICENSE)
