@@ -30,6 +30,7 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm test`: run every package's tests.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
 - `pnpm build` then `pnpm --filter @metrolens/api start`: run the API on port 3000 (`PORT` overrides it); `GET /health` reports status, version and commit.
+- `pnpm --filter @metrolens/web dev`: run the web app on http://localhost:5173 with hot reload. It calls the API at `VITE_API_URL` (default `http://localhost:3000`), so start the API too.
 - `pnpm --filter <package> add <dep>`: add a dependency to one package (`pnpm add -Dw <dep>` for a root tool).
 
 CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. Not available yet: `pnpm dev`, `pnpm evals`, `docker compose up -d`. Add each here in the PR that introduces it.
@@ -42,6 +43,14 @@ CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. 
 - No secrets in the repo. Local secrets in `.env` (gitignored, with `.env.example` committed); prod secrets in Key Vault.
 - Record significant decisions as short ADRs in `docs/adr/` (context, decision, consequences). Planned: 001 clean core + NestJS adapters, 002 Azure Container Apps + Terraform, 003 pgvector over a vector DB, 004 MCP transport and auth, 005 eval strategy, 006 data model and geography.
 - Accessibility (WCAG 2.2 AA) and Core Web Vitals budgets are requirements, not polish: LCP < 2.5 s, CLS < 0.1 and Total Blocking Time in Lighthouse CI; INP < 200 ms measured from real visits, since a lab run cannot measure it. Every chart has a data-table alternative.
+
+## Comments and JSDoc
+Comments record what the code cannot say: intent, constraints and domain meaning. They never restate the code.
+- **Document:** every exported function, class and type; anything with non-obvious behaviour; every domain concept, explained in housing-data terms.
+- **Always include:** why a non-obvious choice was made; a `@throws` line for each error a caller must handle; the meaning of special values (such as `'unknown'`); units, period and source for anything numeric.
+- **Leave out:** types (the signature has them); `@param` and `@returns` lines that only repeat a name or a type; comments on private helpers whose name is enough; narration of what the next line does.
+- **Tool contracts need the most care.** The description on each Zod schema and field is what a model reads to decide how to call the tool. Write it for a reader with no other context, and treat a change to it as a prompt change (run the evals).
+- Update or delete a comment in the same change that makes it untrue. A stale comment is worse than none.
 
 ## AI-specific rules
 - Agent loop limits: max 6 tool rounds, max tokens per request, per-user daily budget, global daily spend cap. Log input/output/cached tokens and cost per request.

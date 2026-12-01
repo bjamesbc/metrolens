@@ -1,6 +1,8 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 /**
@@ -55,6 +57,16 @@ export default defineConfig(
       // A NestJS module is an empty class whose meaning is in its decorator.
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
     },
+  },
+
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    extends: [
+      // Catches misuse of hooks, such as calling one conditionally.
+      reactHooks.configs.flat.recommended,
+      // Accessibility is a requirement (WCAG 2.2 AA), so check the markup on every lint run.
+      jsxA11y.flatConfigs.recommended,
+    ],
   },
 
   // Last, so it can switch off any rule that would fight Prettier over formatting.
