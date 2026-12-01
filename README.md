@@ -64,6 +64,7 @@ Scope, the reasoning behind this design and the milestones are in [docs/roadmap.
 | Path | Purpose |
 |---|---|
 | `packages/core` | Domain and application layer. No framework imports. |
+| `apps/api` | NestJS adapter. So far a single `/health` endpoint. |
 | `tooling` | Tests for repo-wide rules, such as the core import boundary. |
 | `docs/roadmap.md` | What is planned and in what order. |
 
