@@ -9,7 +9,7 @@
 # Keep the major version in step with .nvmrc.
 
 # ---- build: install everything, compile, then gather only what runs ---------
-FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS build
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS build
 
 # Corepack ships with Node and provides the pnpm version named in package.json.
 RUN corepack enable
@@ -36,7 +36,7 @@ RUN pnpm --filter "@metrolens/api..." build
 RUN pnpm --filter @metrolens/api deploy --prod --legacy /out
 
 # ---- runtime: the small image that is deployed --------------------------------
-FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runtime
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
