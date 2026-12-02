@@ -1,0 +1,26 @@
+# Keeps the build context small and keeps local-only files out of images.
+# Anything listed here cannot be copied into an image, even by mistake.
+
+# Installed and generated output: the build creates its own
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Version control, editor and private working files
+.git
+.github
+.vscode
+.notes
+.claude
+
+# Not needed to build or run
+docs
+*.md
+**/*.test.ts
+**/*.test.tsx
