@@ -31,6 +31,7 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
 - `pnpm dev`: run the API (http://localhost:3000) and the web app (http://localhost:5173) together, rebuilding and restarting on save. Optional settings go in `.env` at the repo root; see `.env.example`.
 - `pnpm build` then `pnpm --filter @metrolens/api start`: run the compiled API once, as the container does.
+- `docker build -f apps/api/Dockerfile -t metrolens-api .` then `docker run --rm -p 3000:3000 metrolens-api`: build and run the production API image (needs Docker running). CI builds and smoke-tests it on every PR.
 - `pnpm --filter <package> add <dep>`: add a dependency to one package (`pnpm add -Dw <dep>` for a root tool).
 
 CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order. Not available yet: `pnpm evals`, `docker compose up -d`. Add each here in the PR that introduces it.

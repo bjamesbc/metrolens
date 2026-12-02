@@ -20,6 +20,17 @@ updates:
       prefix: chore(deps)
     open-pull-requests-limit: 5
 
+  # The Node base image in the API Dockerfile, pinned by version and digest.
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(docker)
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
