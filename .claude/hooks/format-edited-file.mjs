@@ -9,6 +9,13 @@ import process from 'node:process';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
+const editedFile = JSON.parse(readFileSync(0, 'utf8')).tool_input?.file_path;
+const checkout = editedFile && findCheckout(editedFile);
+if (checkout) {
+  // Claude Code reports a failure and carries on; the edit itself is already saved.
+  process.exitCode = formatFile(editedFile, checkout);
+}
+
 /**
  * The checkout that holds the file. A worktree under .claude/worktrees is a
  * checkout of its own: run from the main one, Prettier would skip it as ignored.
@@ -16,24 +23,26 @@ const repoRoot = path.resolve(import.meta.dirname, '../..');
  */
 function findCheckout(file) {
   let directory = path.dirname(file);
-  for (;;) {
-    const fromRoot = path.relative(repoRoot, directory);
-    if (fromRoot.startsWith('..') || path.isAbsolute(fromRoot)) return undefined;
+  while (isInRepository(directory)) {
     if (existsSync(path.join(directory, 'pnpm-workspace.yaml'))) return directory;
     directory = path.dirname(directory);
   }
+  return undefined;
 }
 
-const file = JSON.parse(readFileSync(0, 'utf8')).tool_input?.file_path;
-const checkout = file && findCheckout(file);
+function isInRepository(directory) {
+  const fromRoot = path.relative(repoRoot, directory);
+  // On Windows, the path to another drive is absolute and has no leading "..".
+  return !path.isAbsolute(fromRoot) && fromRoot.split(path.sep)[0] !== '..';
+}
 
-if (checkout) {
+/** Returns Prettier's exit code, or 1 if it could not be started. */
+function formatFile(file, cwd) {
   // Called through Node because the `prettier` command is a .cmd shim on Windows.
   const prettier = createRequire(import.meta.url).resolve('prettier/bin/prettier.cjs');
-  const result = spawnSync(process.execPath, [prettier, '--write', '--ignore-unknown', file], {
-    cwd: checkout,
+  const { status } = spawnSync(process.execPath, [prettier, '--write', '--ignore-unknown', file], {
+    cwd,
     stdio: ['ignore', 'ignore', 'inherit'],
   });
-  // Claude Code reports a failure and carries on; the edit itself is already saved.
-  process.exitCode = result.status ?? 1;
+  return status ?? 1;
 }
