@@ -155,6 +155,11 @@
                 'A global daily cap, and a way to turn the agent off without a deploy.',
               ],
               ['todo', 'Scheduled ingestion', 'The ingestion run becomes a scheduled job.'],
+              [
+                'todo',
+                'Monitoring dashboard',
+                'One page at /ops: public cost per answer, speed and data freshness; private spend, runs and errors.',
+              ],
               ['todo', 'Eval runner', 'The first 15 cases, run on a pinned data snapshot.'],
               ['todo', 'ADR-003', 'pgvector over a dedicated vector database.'],
             ],
@@ -180,7 +185,7 @@
               [
                 'todo',
                 'GitHub sign-in',
-                'Through the hosted authorization server, with a privacy note.',
+                'Through the hosted authorization server, with a privacy note. Replaces the /ops admin password.',
               ],
               ['todo', 'OAuth 2.1 on /mcp', 'The API validates tokens; it does not issue them.'],
               [
@@ -217,7 +222,11 @@
                 'First-visit experience',
                 'Keep-warm check, loading states, and cached example answers for when the cap is reached.',
               ],
-              ['todo', 'Ops page', 'Daily totals, p50 and p95 latency, and eval history at /ops.'],
+              [
+                'todo',
+                'Monitoring dashboard, completed',
+                'Adds public eval history, and private efficiency and MCP usage.',
+              ],
               ['todo', 'End-to-end tests', 'Playwright for three flows.'],
               ['todo', 'Design doc and README', 'The finished write-up of how it works.'],
             ],
