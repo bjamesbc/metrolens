@@ -1,6 +1,6 @@
 # MetroLens roadmap
 
-**Status: planning.** Nothing below is built yet. This document describes the intended product; milestones are marked here as they land.
+**Status: milestone 1 in progress.** This document describes the intended product; milestones are marked here as they land.
 
 ## What it is
 MetroLens is an AI analyst for US metro housing and migration data, covering every US metropolitan area (about 390 MSAs, keyed by Census CBSA code). Ask "Is Phoenix cooling faster than Tampa?" and an agent pulls the numbers through tools, searches source documents, draws a chart, and answers with citations plus a cost and latency footer. The same tools are exposed as an MCP server, so Claude Desktop or any MCP client can query the data directly.
@@ -66,6 +66,7 @@ Frequencies differ, so every observation stores its period and retrieval date, a
 - **MCP:** the official TypeScript MCP SDK, served by the API over HTTP and by a small stdio package. The SDK major version and target spec revision are pinned in ADR-004.
 - **Data:** Postgres with pgvector (Neon in production, Docker locally).
 - **Infra:** Docker; Terraform (azurerm) for Azure Container Apps, Container Registry, Key Vault and Static Web Apps; GitHub Actions with OIDC to Azure.
+- **Agent workflow:** Claude Code with project skills and committed permissions; Codex reads the same rules through `AGENTS.md`; automated agent review on pull requests. `docs/engineering-workflow.md` will describe it in milestone 2.
 - **Observability:** OpenTelemetry traces for every request, tool call and model call (token counts as span attributes) exported to Honeycomb; Sentry for frontend and API errors.
 
 ## Architecture
@@ -90,7 +91,7 @@ Any MCP client ─HTTP──▶  /mcp (Streamable HTTP)─┘     with a Zod con
 
 **Data model:** metrics differ in frequency (weekly, monthly, quarterly, annual) and geography (metro or national), and the schema says so explicitly. A metric catalog records each metric's unit, frequency, geography level and source. Observations are keyed by metric, geography and period start, and store the value, source and retrieval date. National series are stored once, not per metro. Tool results always carry the frequency and a period label, and handlers never resample silently.
 
-**Derived numbers:** the model does no arithmetic. `compare_metros` returns computed changes (absolute, percent, year over year) and ranks; `get_metric_series` accepts a transform (level, year-over-year percent, indexed to start).
+**Derived numbers:** the model does no arithmetic, so the agent has no code-execution tool. `compare_metros` returns computed changes (absolute, percent, year over year) and ranks; `get_metric_series` accepts a transform (level, year-over-year percent, indexed to start).
 
 **Agent loop:** system prompt + tool definitions → model requests tools → API runs them through the core handlers → results return → final answer streamed over SSE as structured parts (text, chart spec, citations). Limits: max 6 tool rounds, max tokens per request, per-user daily budget, global daily spend cap. Every step is a trace span.
 
@@ -116,6 +117,7 @@ The housing data is public, but the app stores a small amount of personal data: 
 
 ## Milestones
 **1. Walking skeleton.**
+- Agent workflow for building the repo: project skills in `.claude/skills/` (adding a tool contract, writing an ADR, a pre-PR check), a shared `AGENTS.md`, committed agent permissions that deny secrets and infrastructure changes, Bash sandboxing, a format-on-edit hook, and automated agent review on pull requests from branches of this repository.
 - Monorepo and layout, Docker Compose, CI (install, build, typecheck, lint, test).
 - A spike proving one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.
 - Geography reference table for all MSAs with divisions and the crosswalk; "Sun Belt 12" as the first metro set.
@@ -128,10 +130,13 @@ The housing data is public, but the app stores a small amount of personal data: 
 **2. The agent.**
 - Agent loop with tools, SSE streaming, structured answer parts, tool-use display.
 - `RankMetros` and `BuildChart`, with inline charts.
-- RAG over source documents (FHFA/BLS methodology pages, FOMC statements) with citations.
+- RAG over source documents (FHFA, BLS and FRED methodology pages, FOMC statements): chunking by heading, embeddings through an `EmbeddingPort`, pgvector storage, `SearchSources` with citations. The embedding model is chosen by measured retrieval quality.
 - OpenTelemetry end to end, Sentry, token and cost logging; the global daily cap and kill switch.
 - Ingestion as a scheduled job.
-- First 15 eval cases and the runner on a pinned snapshot. ADR-003 (pgvector over a dedicated vector DB).
+- `packages/evals` runner, built in layers: tool selection first (right tool, valid arguments, injection and "not in the data" cases, compared across two models), then retrieval quality (recall@5, MRR), then the first 15 golden-answer cases on a pinned snapshot. Non-blocking in CI until milestone 3.
+- Inference provider comparison: the Claude API directly vs Microsoft Foundry on Azure.
+- `docs/engineering-workflow.md`: how agents build and check this repo, with measured results.
+- ADR-003 (pgvector over a dedicated vector DB, and the embedding model), ADR-007 (inference provider).
 
 **3. MCP, auth, evals in CI.**
 - MCP server over the same handlers (stdio + Streamable HTTP) with resources, the prompt and contract tests; the stdio package published to npm.
