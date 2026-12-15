@@ -92,6 +92,21 @@ One image runs everywhere; only the configuration differs.
 
 The local database password in `.env.example` is not a secret: it protects a container that listens on your machine only and holds public data.
 
+## Working with Claude Code
+
+`.claude/settings.json` is committed, so everyone who opens this repository in Claude Code gets the same guardrails.
+
+| Guardrail | What it covers |
+|---|---|
+| Blocked | Reading or editing `.env` files (except `.env.example`), Terraform state and variable files; `terraform apply` and `destroy`; force-pushing; `npm install`, because this repository uses pnpm only |
+| Asks you first | Any `az` command, merging a pull request, deleting the local database volume |
+| Automatic | Prettier formats each file Claude edits |
+
+- **These rules prevent accidents; they are not a security boundary.** A script can still open a file that Claude is blocked from reading. Keep production secrets off your machine: they belong in Key Vault, and only GitHub Actions deploys.
+- **The sandbox depends on your system.** It limits which files and sites a command can reach, and runs on macOS, Linux and WSL2. On Windows itself it is not available, so commands run without it. Docker commands always run outside it, because they need the Docker engine.
+- **Rules are written twice,** for Bash and for PowerShell, because Claude Code matches them separately. Add both when you add one.
+- **Personal settings** go in `.claude/settings.local.json`, which is gitignored. They can add rules but cannot lift a block set here.
+
 ## What CI does with Docker
 
 On every pull request, CI:

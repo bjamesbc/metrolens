@@ -103,7 +103,7 @@ Claude Code writes most of the code, and I plan the work, review every change an
 - **Small pull requests.** `main` is protected: every change goes through a pull request, and CI must pass before it can merge.
 - **Careful dependencies.** New package versions wait seven days before they can be installed, CI actions are pinned to a commit, and Docker base images to a digest.
 
-Project skills, committed agent permissions and automated agent review come next; they are part of milestone 1 in the roadmap.
+Committed agent permissions block secrets, infrastructure changes and force-pushes. Project skills and automated agent review come next; they are part of milestone 1 in the roadmap.
 
 ## License
 

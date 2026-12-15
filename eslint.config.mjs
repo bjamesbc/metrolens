@@ -25,7 +25,14 @@ const CORE_FORBIDDEN_IMPORTS = [
 ];
 
 export default defineConfig(
-  globalIgnores(['**/dist/**', '**/node_modules/**', '**/.turbo/**', '**/coverage/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/node_modules/**',
+    '**/.turbo/**',
+    '**/coverage/**',
+    // Other checkouts of this repository, each linted on its own branch.
+    '.claude/worktrees/**',
+  ]),
 
   js.configs.recommended,
 
