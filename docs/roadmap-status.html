@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MetroLens roadmap status</title>
+    <!--
+      Open this file in a browser; it needs no build, server or network.
+
+      To update it, edit only the ROADMAP block below. Counts, the line map, the
+      current milestone, "up next" and the burndown are all worked out from it. The scope itself
+      lives in roadmap.md: change that first, then mirror the step here.
+    -->
+    <script>
+      // A step is [status, title, detail, PR numbers, date merged]. The last two are for done steps.
+      // Status: 'done' = merged to main, 'doing' = being worked on, 'todo' = not started.
+      // Keep steps in the order we expect to build them: the first 'todo' shows as "Up next".
+      //
+      // The plan: finish everything by the end of January 2027. It was set on the `planned` date,
+      // with milestone targets spaced by their number of open steps. To re-plan, change the
+      // targets and move `planned` to that day: the burndown draws the plan from there, so
+      // earlier delivery is not judged against dates that did not exist yet.
+      const ROADMAP = {
+        started: '2026-11-24',
+        planned: '2026-12-15',
+        updated: '2026-12-15',
+        repo: 'https://github.com/bjamesbc/metrolens',
+        milestones: [
+          {
+            name: 'Walking skeleton',
+            target: '2026-12-27',
+            goal: 'Real housing data from ingestion to a chart, live on Azure.',
+            steps: [
+              [
+                'done',
+                'Monorepo and CI',
+                'pnpm workspace and strict TypeScript; CI runs build, typecheck, lint and test.',
+                [1],
+                '2026-11-24',
+              ],
+              [
+                'done',
+                'Core import boundary',
+                'A lint rule, with its own tests, keeps frameworks out of packages/core.',
+                [2],
+                '2026-12-01',
+              ],
+              [
+                'done',
+                'API shell',
+                'NestJS app with a health endpoint and CORS for the web app.',
+                [5, 6],
+                '2026-12-01',
+              ],
+              ['done', 'Web shell', "React app that shows the API's health.", [7], '2026-12-01'],
+              [
+                'done',
+                'One dev command',
+                'pnpm dev runs the API and web app together.',
+                [8],
+                '2026-12-01',
+              ],
+              ['done', 'Production API image', 'Built and smoke-tested in CI.', [9], '2026-12-01'],
+              [
+                'done',
+                'Local Postgres',
+                'Docker Compose with pgvector, plus a setup guide.',
+                [17],
+                '2026-12-15',
+              ],
+              [
+                'todo',
+                'One-schema spike',
+                'Prove one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.',
+              ],
+              [
+                'todo',
+                'Geography reference table',
+                'All MSAs with their divisions and the crosswalk; Sun Belt 12 as the first metro set.',
+              ],
+              [
+                'todo',
+                'Launch metric ingestion',
+                'FHFA house prices, BLS unemployment and the 10-year Treasury yield, from bulk files, run by hand.',
+              ],
+              [
+                'todo',
+                'Data sources record',
+                'Licence and attribution for each source in docs/data-sources.md.',
+              ],
+              [
+                'todo',
+                'First query handlers',
+                'ListMetros, GetMetricSeries and CompareMetros, with tests.',
+              ],
+              ['todo', 'REST endpoints', 'Thin endpoints over the three handlers.'],
+              [
+                'todo',
+                'Metro search and first chart',
+                'Design tokens, metro search and one chart in the web app.',
+              ],
+              [
+                'todo',
+                'Azure bootstrap',
+                'One-time manual setup of Terraform state storage and the GitHub OIDC deploy identity.',
+              ],
+              [
+                'todo',
+                'Terraform and deploy from main',
+                'Container Apps, Container Registry, Static Web Apps and Key Vault, live on the default Azure hostnames.',
+              ],
+              [
+                'todo',
+                'Custom domains',
+                'metrolens.sunbeltpulse.com and api.metrolens.sunbeltpulse.com.',
+              ],
+              ['todo', 'ADR-001', 'Clean core with NestJS adapters.'],
+              ['todo', 'ADR-002', 'Azure Container Apps and Terraform.'],
+              ['todo', 'ADR-006', 'Data model and geography.'],
+            ],
+          },
+          {
+            name: 'The agent',
+            target: '2027-01-08',
+            goal: 'Ask a question, get a cited answer with charts and a known cost.',
+            steps: [
+              [
+                'todo',
+                'Agent loop',
+                'Claude calls the core handlers as tools, within round and token limits.',
+              ],
+              [
+                'todo',
+                'Streamed answers',
+                'Structured answer parts over SSE: text, chart spec and citations.',
+              ],
+              ['todo', 'Tool-use display', 'The chat shows which tools each answer used.'],
+              ['todo', 'RankMetros', 'Rank metros on a metric for a period.'],
+              [
+                'todo',
+                'BuildChart',
+                'Charts inline in answers, with the data filled in by the server.',
+              ],
+              [
+                'todo',
+                'Source search with citations',
+                'RAG over FHFA and BLS methodology pages and FOMC statements.',
+              ],
+              ['todo', 'Tracing', 'OpenTelemetry end to end, exported to Honeycomb.'],
+              ['todo', 'Error tracking', 'Sentry for the web app and API.'],
+              ['todo', 'Token and cost logging', 'Tokens and cost recorded for every request.'],
+              [
+                'todo',
+                'Spend cap and kill switch',
+                'A global daily cap, and a way to turn the agent off without a deploy.',
+              ],
+              ['todo', 'Scheduled ingestion', 'The ingestion run becomes a scheduled job.'],
+              [
+                'todo',
+                'Monitoring dashboard',
+                'One page at /ops: public cost per answer, speed and data freshness; private spend, runs and errors.',
+              ],
+              ['todo', 'Eval runner', 'The first 15 cases, run on a pinned data snapshot.'],
+              ['todo', 'ADR-003', 'pgvector over a dedicated vector database.'],
+            ],
+          },
+          {
+            name: 'MCP, auth, evals in CI',
+            target: '2027-01-18',
+            goal: 'Any MCP client can use the tools, and answer quality gates every merge.',
+            steps: [
+              [
+                'todo',
+                'MCP server over stdio',
+                'The same handlers, backed by the public REST API.',
+              ],
+              ['todo', 'MCP server over HTTP', 'Streamable HTTP at /mcp on the API.'],
+              [
+                'todo',
+                'MCP resources and prompt',
+                'Metro, metric catalog and metro set resources, plus metro-briefing.',
+              ],
+              ['todo', 'MCP contract tests', 'List and call every tool through an MCP client.'],
+              ['todo', 'npm package', 'Publish @bjamesbc/metrolens-mcp.'],
+              [
+                'todo',
+                'GitHub sign-in',
+                'Through the hosted authorization server, with a privacy note. Replaces the /ops admin password.',
+              ],
+              ['todo', 'OAuth 2.1 on /mcp', 'The API validates tokens; it does not issue them.'],
+              [
+                'todo',
+                'Usage limits',
+                'Separate limits for anonymous visitors and signed-in users.',
+              ],
+              ['todo', 'Evals gate CI', '25 cases with a PR comment; the build fails under 90%.'],
+              ['todo', 'ADR-004', 'MCP transport and auth.'],
+              ['todo', 'ADR-005', 'Eval strategy.'],
+            ],
+          },
+          {
+            name: 'Polish',
+            target: '2027-01-27',
+            goal: 'Fast, accessible and ready for a first-time visitor.',
+            steps: [
+              ['todo', 'Compare view', 'Compare metros side by side on the dashboard.'],
+              ['todo', 'Rankings view', 'Ranked metros on the dashboard.'],
+              ['todo', 'Storybook', '8 to 10 documented components.'],
+              [
+                'todo',
+                'Accessibility audit',
+                'Keyboard, screen reader, contrast, and a data table for every chart.',
+              ],
+              [
+                'todo',
+                'Lighthouse CI budgets',
+                'LCP under 2.5 s, CLS under 0.1, and Total Blocking Time.',
+              ],
+              ['todo', 'INP from real visits', 'Under 200 ms, measured in the field.'],
+              [
+                'todo',
+                'First-visit experience',
+                'Keep-warm check, loading states, and cached example answers for when the cap is reached.',
+              ],
+              [
+                'todo',
+                'Monitoring dashboard, completed',
+                'Adds public eval history, and private efficiency and MCP usage.',
+              ],
+              ['todo', 'End-to-end tests', 'Playwright for three flows.'],
+              ['todo', 'Design doc and README', 'The finished write-up of how it works.'],
+            ],
+          },
+          {
+            name: 'After launch',
+            target: '2027-01-31',
+            goal: 'More metrics and a deeper eval set.',
+            steps: [
+              ['todo', 'Building permits', 'Census, monthly, all metros.'],
+              ['todo', 'Net migration and population', 'Census, yearly, all metros.'],
+              ['todo', 'Median gross rent', 'Census ACS, yearly, metros above 65k people.'],
+              ['todo', 'Saved conversations', 'For signed-in users.'],
+              ['todo', 'Larger eval set', 'About 40 cases.'],
+            ],
+          },
+        ],
+        stretch: [
+          'Model routing, compared in the eval report',
+          'Interactive charts inside MCP clients',
+          'The in-app agent as a client of its own /mcp',
+          'Kubernetes manifests and a kind setup',
+          'Scheduled alerts on a metric',
+        ],
+      };
+    </script>
+    <style>
+      /* Layout: a transit line. Milestones are sections of the line and steps are its stops. */
+      :root {
+        color-scheme: light;
+        --ground: #f1f5f5;
+        --ink: #14262b;
+        --muted: #52666c;
+        --track: #b4c3c6;
+        --line: #00766c;
+        --signal: #f2b632;
+        --signal-ink: #2b2000;
+        /* Narrow signage faces that ship with Windows and macOS, so nothing is downloaded. */
+        --display: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+        --body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --ground: #101c20;
+          --ink: #e5eeee;
+          --muted: #9db0b4;
+          --track: #455a60;
+          --line: #3fc2b2;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font: 1rem/1.5 var(--body);
+      }
+      .page {
+        max-width: 70rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 4rem;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      ol,
+      ul {
+        list-style: none;
+      }
+      h1,
+      h2,
+      .next strong {
+        font-family: var(--display);
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--line);
+        outline-offset: 4px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1.5rem 3rem;
+      }
+      .summary {
+        flex: 1 1 26rem;
+      }
+      h1 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--line);
+      }
+      .now {
+        font: 700 clamp(2rem, 5vw, 3rem) / 1.1 var(--display);
+        margin: 0.25rem 0 0.5rem;
+        text-wrap: balance;
+      }
+      .next {
+        flex: 0 1 22rem;
+        border-left: 6px solid var(--signal);
+        padding-left: 1rem;
+      }
+      .next strong {
+        display: block;
+        font-size: 1.375rem;
+      }
+
+      /* Each section grows with its number of steps, so the map is to scale. */
+      .map {
+        display: flex;
+        gap: 4px;
+        margin: 3rem 0 3.5rem;
+      }
+      .map li {
+        flex: var(--steps) 1 0;
+        min-width: 0;
+      }
+      .map a {
+        display: block;
+        text-decoration: none;
+      }
+      .map a:hover .label {
+        text-decoration: underline;
+      }
+      .dots {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        height: 1.5rem;
+        background: linear-gradient(var(--track), var(--track)) center / 100% 4px no-repeat;
+      }
+      .label {
+        display: block;
+        font: 600 1.0625rem/1.2 var(--display);
+        margin-top: 0.5rem;
+      }
+      .count {
+        font-size: 0.875rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .dot {
+        flex: none;
+        width: 0.875rem;
+        height: 0.875rem;
+        border: 3px solid var(--track);
+        border-radius: 50%;
+        background: var(--ground);
+      }
+      .dot.done {
+        border-color: var(--line);
+        background: var(--line);
+      }
+      .dot.doing {
+        border-color: var(--line);
+        background: var(--signal);
+      }
+      .dot.next-up {
+        border-color: var(--signal);
+      }
+
+      .milestone {
+        display: grid;
+        grid-template-columns: 17rem 1fr;
+        gap: 1.5rem 3rem;
+        padding: 2.5rem 0;
+        border-top: 1px solid var(--track);
+        scroll-margin-top: 1rem;
+      }
+      .milestone > div {
+        align-self: start;
+        position: sticky;
+        top: 1.5rem;
+      }
+      h2 {
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+      }
+      .milestone .count {
+        margin-top: 0.5rem;
+        font-size: 1rem;
+      }
+      .step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.25rem 1fr auto;
+        gap: 0 1rem;
+        padding-bottom: 1.25rem;
+      }
+      .step:last-child {
+        padding-bottom: 0;
+      }
+      .step .dot {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-width: 4px;
+        margin-top: 0.125rem;
+        z-index: 1;
+      }
+      /* The track from this stop to the following one; solid colour once this stop is done. */
+      .step:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: calc(0.625rem - 2px);
+        top: 0.75rem;
+        bottom: -0.75rem;
+        width: 4px;
+        background: var(--track);
+      }
+      .step.done:not(:last-child)::before {
+        background: var(--line);
+      }
+      h3 {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .step p {
+        max-width: 60ch;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+      .state {
+        font-size: 0.875rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .done .state {
+        color: var(--line);
+      }
+      .badge {
+        background: var(--signal);
+        color: var(--signal-ink);
+        font-weight: 600;
+        padding: 0.125rem 0.5rem;
+      }
+      .stretch li {
+        padding-bottom: 0.5rem;
+      }
+      footer {
+        border-top: 1px solid var(--track);
+        padding-top: 1.5rem;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      [role='tablist'] {
+        display: flex;
+        gap: 2rem;
+        margin-top: 2.5rem;
+        border-bottom: 1px solid var(--track);
+      }
+      [role='tab'] {
+        padding: 0.5rem 0;
+        border: 0;
+        border-bottom: 4px solid transparent;
+        background: none;
+        color: var(--muted);
+        font: 600 1.125rem/1.5 var(--display);
+        cursor: pointer;
+      }
+      [role='tab']:hover {
+        color: var(--ink);
+      }
+      [role='tab'][aria-selected='true'] {
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      [role='tab']:focus-visible,
+      [role='tabpanel']:focus-visible {
+        outline: 3px solid var(--line);
+        outline-offset: 4px;
+      }
+
+      #panel-burndown {
+        padding: 2.5rem 0;
+      }
+      .note {
+        max-width: 68ch;
+        margin-top: 0.5rem;
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin: 2rem 0 0.5rem;
+        font-size: 0.9375rem;
+      }
+      .legend span::before {
+        content: '';
+        display: inline-block;
+        width: 1.75rem;
+        margin-right: 0.5rem;
+        vertical-align: middle;
+        border-top: 3px solid var(--line);
+      }
+      .legend .plan::before {
+        border-top: 2px dashed var(--muted);
+      }
+      .chart {
+        position: relative;
+        height: 25rem;
+      }
+      .chart svg {
+        display: block;
+      }
+      .chart text {
+        fill: var(--muted);
+        font: 0.8125rem var(--body);
+      }
+      .chart .strong {
+        fill: var(--ink);
+        font-weight: 600;
+      }
+      .chart .grid {
+        stroke: var(--track);
+        opacity: 0.45;
+      }
+      .chart .cross {
+        stroke: var(--muted);
+      }
+      .chart .plan {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 2;
+        stroke-dasharray: 6 5;
+      }
+      .chart .target {
+        fill: var(--ground);
+        stroke: var(--muted);
+        stroke-width: 2;
+      }
+      .chart .area {
+        fill: var(--line);
+        opacity: 0.12;
+      }
+      .chart .actual {
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 3;
+        stroke-linejoin: round;
+      }
+      .chart .end {
+        fill: var(--line);
+        stroke: var(--ground);
+        stroke-width: 2;
+      }
+      .tip {
+        position: absolute;
+        top: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--ink);
+        color: var(--ground);
+        font-size: 0.875rem;
+        white-space: pre;
+        pointer-events: none;
+      }
+      .table-wrap {
+        margin-top: 2.5rem;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      caption {
+        padding-bottom: 0.5rem;
+        text-align: left;
+        font: 600 1.25rem/1.2 var(--display);
+      }
+      th,
+      td {
+        padding: 0.5rem 1.5rem 0.5rem 0;
+        border-bottom: 1px solid var(--track);
+        text-align: left;
+        font-weight: 400;
+      }
+      thead th {
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      @media (max-width: 48rem) {
+        .page {
+          padding: 2rem 1rem 3rem;
+        }
+        .map {
+          flex-direction: column;
+          gap: 1.25rem;
+          margin: 2rem 0 2.5rem;
+        }
+        .dots {
+          justify-content: space-between;
+        }
+        .map .dot {
+          width: 0.75rem;
+          height: 0.75rem;
+        }
+        .milestone {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .milestone > div {
+          position: static;
+        }
+        .step {
+          grid-template-columns: 1.25rem minmax(0, 1fr);
+        }
+        .state {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page" id="page">
+      <noscript>This page needs JavaScript. The plan itself is in roadmap.md.</noscript>
+    </main>
+    <script>
+      const STATES = { done: 'Done', doing: 'In progress', todo: 'Planned' };
+
+      /** Creates an element; children are nodes or plain text, so data is never parsed as HTML. */
+      function el(tag, attributes, ...children) {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+        node.append(...children);
+        return node;
+      }
+
+      const milestones = ROADMAP.milestones.map((milestone, index) => ({
+        ...milestone,
+        id: `milestone-${index + 1}`,
+        number: index + 1,
+        steps: milestone.steps.map(([status, title, detail, prs = [], merged]) => {
+          // A mistyped status would otherwise be miscounted without anyone noticing.
+          if (!(status in STATES)) {
+            const message = `Unknown status "${status}" on step "${title}".`;
+            document.getElementById('page').append(message);
+            throw new Error(message);
+          }
+          if (status === 'done' && !merged) {
+            const message = `Step "${title}" is done but has no merge date.`;
+            document.getElementById('page').append(message);
+            throw new Error(message);
+          }
+          return { status, title, detail, prs, merged };
+        }),
+      }));
+      const allSteps = milestones.flatMap((milestone) => milestone.steps);
+      const countDone = (steps) => steps.filter((step) => step.status === 'done').length;
+      const progress = (steps) => `${countDone(steps)} of ${steps.length} steps done`;
+
+      const current = milestones.find((m) => countDone(m.steps) < m.steps.length);
+      const doing = allSteps.filter((step) => step.status === 'doing');
+      const upNext = allSteps.find((step) => step.status === 'todo');
+
+      const dot = (step) =>
+        el('span', {
+          class: `dot ${step.status} ${step === upNext ? 'next-up' : ''}`,
+          'aria-hidden': 'true',
+        });
+
+      function stateLabel(step) {
+        if (step === upNext) return el('span', { class: 'badge' }, 'Up next');
+        if (step.status === 'doing') return el('span', { class: 'badge' }, STATES.doing);
+        return STATES[step.status];
+      }
+
+      function renderStep(step) {
+        const state = el('div', { class: 'state' }, stateLabel(step));
+        for (const pr of step.prs) {
+          state.append(' ', el('a', { href: `${ROADMAP.repo}/pull/${pr}` }, `#${pr}`));
+        }
+        return el(
+          'li',
+          { class: `step ${step.status}` },
+          dot(step),
+          el('div', {}, el('h3', {}, step.title), el('p', {}, step.detail)),
+          state,
+        );
+      }
+
+      function renderCallout() {
+        const steps = doing.length > 0 ? doing : upNext ? [upNext] : [];
+        if (steps.length === 0) return '';
+        return el(
+          'div',
+          { class: 'next' },
+          el('span', { class: 'muted' }, doing.length > 0 ? 'In progress' : 'Up next'),
+          ...steps.flatMap((step) => [
+            el('strong', {}, step.title),
+            el('p', { class: 'muted' }, step.detail),
+          ]),
+        );
+      }
+
+      // Dates are whole days in UTC, so a viewer's time zone cannot shift them.
+      const DAY = 24 * 60 * 60 * 1000;
+      const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
+      const formatDate = (time, options = { dateStyle: 'medium' }) =>
+        new Date(time).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+
+      const total = allSteps.length;
+      const started = day(ROADMAP.started);
+      const merges = allSteps
+        .filter((step) => step.status === 'done')
+        .map((step) => day(step.merged))
+        .sort((a, b) => a - b);
+      // A merge newer than `updated` means that field was forgotten; never draw past real data.
+      const asOf = Math.max(day(ROADMAP.updated), ...merges);
+
+      const actualLeft = (time) => total - merges.filter((merged) => merged <= time).length;
+
+      /** The planned line: the steps open when the plan was set, then what is left at each target. */
+      const planned = day(ROADMAP.planned);
+      const plan = [{ time: planned, left: actualLeft(planned) }];
+      let leftAfter = total;
+      for (const m of milestones) {
+        leftAfter -= m.steps.length;
+        plan.push({ time: day(m.target), left: leftAfter, milestone: m });
+      }
+      const deadline = plan.at(-1).time;
+
+      /**
+       * Steps the plan expects to be open at a time, spread evenly between milestone targets.
+       * Null before the plan was set.
+       */
+      function plannedLeft(time) {
+        if (time < planned) return null;
+        const index = plan.findIndex((point) => point.time >= time);
+        if (index === -1) return 0;
+        if (index === 0) return plan[0].left;
+        const [from, to] = [plan[index - 1], plan[index]];
+        return from.left + ((to.left - from.left) * (time - from.time)) / (to.time - from.time);
+      }
+
+      const SVG = 'http://www.w3.org/2000/svg';
+      function svg(tag, attributes, ...children) {
+        const node = document.createElementNS(SVG, tag);
+        for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+        node.append(...children);
+        return node;
+      }
+
+      /** Draws the burndown at the container's real width, so text keeps its size on a phone. */
+      function drawChart(container) {
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (width === 0) return; // The tab is hidden; the resize observer calls again when it opens.
+        const narrow = width < 640;
+        const box = { left: 32, right: width - (narrow ? 32 : 88), top: 16, bottom: height - 32 };
+        const end = Math.max(deadline, asOf);
+        const x = (time) =>
+          box.left + ((time - started) / (end - started)) * (box.right - box.left);
+        const y = (left) => box.bottom - (left / total) * (box.bottom - box.top);
+
+        const root = svg('svg', {
+          width,
+          height,
+          role: 'img',
+          'aria-label':
+            'Burndown of open steps, planned and actual. The tables below hold the same data.',
+        });
+        for (let left = 0; left <= total; left += 10) {
+          root.append(
+            svg('line', { class: 'grid', x1: box.left, x2: box.right, y1: y(left), y2: y(left) }),
+            svg('text', { x: box.left - 8, y: y(left) + 4, 'text-anchor': 'end' }, `${left}`),
+          );
+        }
+        // Whole weeks between date labels, with at most seven labels so they fit on a phone.
+        const interval = Math.ceil((end - started) / DAY / 42) * 7 * DAY;
+        for (let time = started; time <= end; time += interval) {
+          root.append(
+            svg('line', {
+              class: 'grid',
+              x1: x(time),
+              x2: x(time),
+              y1: box.bottom,
+              y2: box.bottom + 6,
+            }),
+            svg(
+              'text',
+              { x: x(time), y: height - 8, 'text-anchor': 'middle' },
+              formatDate(time, { month: 'short', day: 'numeric' }),
+            ),
+          );
+        }
+
+        // Steps close on the day they merge, so the real line drops in stairs.
+        let stairs = `M${x(started)},${y(total)}`;
+        merges.forEach((time, index) => {
+          stairs += `H${x(time)}V${y(total - index - 1)}`;
+        });
+        stairs += `H${x(asOf)}`;
+        root.append(
+          svg('path', { class: 'area', d: `${stairs}V${box.bottom}H${box.left}Z` }),
+          svg('polyline', {
+            class: 'plan',
+            points: plan.map((point) => `${x(point.time)},${y(point.left)}`).join(' '),
+          }),
+        );
+        for (const { time, left, milestone } of plan.slice(1)) {
+          const date = formatDate(time, { month: 'short', day: 'numeric' });
+          root.append(
+            svg('circle', { class: 'target', cx: x(time), cy: y(left), r: 5 }),
+            svg(
+              'text',
+              { x: x(time) + 8, y: y(left) - 8 },
+              narrow ? `M${milestone.number}` : `M${milestone.number}, ${date}`,
+            ),
+          );
+        }
+        root.append(
+          svg('path', { class: 'actual', d: stairs }),
+          svg('circle', { class: 'end', cx: x(asOf), cy: y(actualLeft(asOf)), r: 6 }),
+          svg(
+            'text',
+            { class: 'strong', x: x(asOf) + 4, y: y(actualLeft(asOf)) + 26, 'text-anchor': 'end' },
+            `${actualLeft(asOf)} left`,
+          ),
+        );
+
+        const cross = svg('line', {
+          class: 'cross',
+          y1: box.top,
+          y2: box.bottom,
+          visibility: 'hidden',
+        });
+        const tip = el('div', { class: 'tip', hidden: '' });
+        root.append(cross);
+        root.addEventListener('pointermove', (event) => {
+          const ratio = (event.offsetX - box.left) / (box.right - box.left);
+          const days = Math.round((Math.min(1, Math.max(0, ratio)) * (end - started)) / DAY);
+          const time = started + days * DAY;
+          cross.setAttribute('x1', x(time));
+          cross.setAttribute('x2', x(time));
+          cross.setAttribute('visibility', 'visible');
+          const actual = time <= asOf ? `\nActual: ${actualLeft(time)} left` : '';
+          const expected = plannedLeft(time);
+          const plannedText = expected === null ? '' : `\nPlan: ${Math.round(expected)} left`;
+          tip.textContent = `${formatDate(time)}${plannedText}${actual}`;
+          tip.hidden = false;
+          const beside = x(time) + 12;
+          const fits = beside + tip.offsetWidth <= width;
+          tip.style.left = `${fits ? beside : x(time) - 12 - tip.offsetWidth}px`;
+        });
+        root.addEventListener('pointerleave', () => {
+          cross.setAttribute('visibility', 'hidden');
+          tip.hidden = true;
+        });
+        container.replaceChildren(root, tip);
+      }
+
+      function renderTable(caption, headings, rows) {
+        return el(
+          'div',
+          { class: 'table-wrap' },
+          el(
+            'table',
+            {},
+            el('caption', {}, caption),
+            el(
+              'thead',
+              {},
+              el('tr', {}, ...headings.map((text) => el('th', { scope: 'col' }, text))),
+            ),
+            el(
+              'tbody',
+              {},
+              ...rows.map(([head, ...cells]) =>
+                el(
+                  'tr',
+                  {},
+                  el('th', { scope: 'row' }, head),
+                  ...cells.map((cell) => el('td', {}, cell)),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function renderBurndown() {
+        const gap = Math.round(plannedLeft(asOf)) - actualLeft(asOf);
+        const steps = Math.abs(gap) === 1 ? 'step' : 'steps';
+        const verdict =
+          asOf === planned
+            ? 'New plan set'
+            : gap === 0
+              ? 'On plan'
+              : `${Math.abs(gap)} ${steps} ${gap > 0 ? 'ahead of' : 'behind'} plan`;
+
+        const daysSoFar = (asOf - started) / DAY;
+        const pace = merges.length / daysSoFar;
+        const perWeek = (stepsPerDay) => (stepsPerDay * 7).toFixed(1);
+        const forecast =
+          merges.length === total
+            ? 'Every step is done.'
+            : `The pace so far is ${perWeek(pace)} steps a week, which would finish around ${formatDate(
+                asOf + (actualLeft(asOf) / pace) * DAY,
+              )}.`;
+        const needed =
+          merges.length === total
+            ? ''
+            : asOf < deadline
+              ? `Finishing by ${formatDate(deadline)} needs ${perWeek(
+                  actualLeft(asOf) / ((deadline - asOf) / DAY),
+                )} steps a week. `
+              : `The ${formatDate(deadline)} target has passed. `;
+
+        const chart = el('div', { class: 'chart' });
+        new ResizeObserver(() => drawChart(chart)).observe(chart);
+
+        const deliveryDays = [...new Set([started, ...merges, asOf])];
+        return [
+          el('h2', {}, `${verdict} on ${formatDate(asOf)}`),
+          el('p', {}, needed, forecast),
+          el(
+            'p',
+            { class: 'note' },
+            `This plan was set on ${formatDate(planned)}. It counts every step as the same size, and some are much larger than others. Both lines use today's list of steps, so adding a step raises the whole chart.`,
+          ),
+          el(
+            'div',
+            { class: 'legend' },
+            el('span', {}, 'Actual steps left'),
+            el('span', { class: 'plan' }, 'Planned steps left, with milestone targets'),
+          ),
+          chart,
+          renderTable(
+            'Milestone targets',
+            ['Milestone', 'Target', 'Steps done', 'Finished'],
+            milestones.map((m) => {
+              const finished = countDone(m.steps) === m.steps.length;
+              return [
+                `${m.number}. ${m.name}`,
+                formatDate(day(m.target)),
+                `${countDone(m.steps)} of ${m.steps.length}`,
+                finished
+                  ? formatDate(Math.max(...m.steps.map((step) => day(step.merged))))
+                  : 'Not yet',
+              ];
+            }),
+          ),
+          renderTable(
+            'Delivery so far',
+            ['Date', 'Steps merged', 'Actual left', 'Planned left'],
+            deliveryDays.map((time) => [
+              formatDate(time),
+              `${merges.filter((merged) => merged === time).length}`,
+              `${actualLeft(time)}`,
+              plannedLeft(time) === null ? 'No plan yet' : `${Math.round(plannedLeft(time))}`,
+            ]),
+          ),
+        ];
+      }
+
+      /** Tabs with arrow-key support. The burndown can be linked to directly with #burndown. */
+      function renderTabs(tabs) {
+        const buttons = tabs.map(({ id, label }) =>
+          el(
+            'button',
+            { type: 'button', role: 'tab', id: `tab-${id}`, 'aria-controls': `panel-${id}` },
+            label,
+          ),
+        );
+        const panels = tabs.map(({ id, content }) =>
+          el(
+            'div',
+            { role: 'tabpanel', id: `panel-${id}`, 'aria-labelledby': `tab-${id}`, tabindex: '0' },
+            ...content,
+          ),
+        );
+        function select(index) {
+          buttons.forEach((button, i) => {
+            button.setAttribute('aria-selected', String(i === index));
+            button.tabIndex = i === index ? 0 : -1;
+            panels[i].hidden = i !== index;
+          });
+        }
+        buttons.forEach((button, index) => {
+          button.addEventListener('click', () => {
+            select(index);
+            history.replaceState(null, '', `#${tabs[index].id}`);
+          });
+          button.addEventListener('keydown', (event) => {
+            const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            if (!move) return;
+            const target = buttons[(index + move + buttons.length) % buttons.length];
+            target.focus();
+            target.click();
+          });
+        });
+        select(
+          Math.max(
+            0,
+            tabs.findIndex(({ id }) => location.hash === `#${id}`),
+          ),
+        );
+        return [
+          el('div', { role: 'tablist', 'aria-label': 'Roadmap views' }, ...buttons),
+          ...panels,
+        ];
+      }
+
+      document.getElementById('page').append(
+        el(
+          'header',
+          {},
+          el(
+            'div',
+            { class: 'summary' },
+            el('h1', {}, 'MetroLens roadmap'),
+            el(
+              'p',
+              { class: 'now' },
+              current ? `Milestone ${current.number}: ${current.name}` : 'Every milestone is done',
+            ),
+            el(
+              'p',
+              { class: 'muted' },
+              current ? `${progress(current.steps)} in this milestone, ` : '',
+              `${countDone(allSteps)} of ${allSteps.length} overall. Updated ${formatDate(asOf)}.`,
+            ),
+          ),
+          renderCallout(),
+        ),
+        ...renderTabs([
+          {
+            id: 'steps',
+            label: 'Steps',
+            content: [
+              el(
+                'nav',
+                { 'aria-label': 'Milestones' },
+                el(
+                  'ol',
+                  { class: 'map' },
+                  ...milestones.map((m) =>
+                    el(
+                      'li',
+                      { style: `--steps: ${m.steps.length}` },
+                      el(
+                        'a',
+                        { href: `#${m.id}` },
+                        el('span', { class: 'dots' }, ...m.steps.map(dot)),
+                        el('span', { class: 'label' }, `${m.number}. ${m.name}`),
+                        el(
+                          'span',
+                          { class: 'count' },
+                          `${countDone(m.steps)} of ${m.steps.length}`,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              ...milestones.map((m) =>
+                el(
+                  'section',
+                  { class: 'milestone', id: m.id },
+                  el(
+                    'div',
+                    {},
+                    el('h2', {}, `${m.number}. ${m.name}`),
+                    el('p', {}, m.goal),
+                    el('p', { class: 'count' }, progress(m.steps)),
+                  ),
+                  el('ol', {}, ...m.steps.map(renderStep)),
+                ),
+              ),
+              el(
+                'section',
+                { class: 'milestone' },
+                el(
+                  'div',
+                  {},
+                  el('h2', {}, 'Stretch'),
+                  el('p', {}, 'Ideas with no milestone. They wait until the must-haves are done.'),
+                ),
+                el(
+                  'ul',
+                  { class: 'stretch' },
+                  ...ROADMAP.stretch.map((item) => el('li', {}, item)),
+                ),
+              ),
+            ],
+          },
+          { id: 'burndown', label: 'Burndown', content: renderBurndown() },
+        ]),
+        el(
+          'footer',
+          {},
+          'Steps vary in size, so the counts show progress, not time left. Full scope: ',
+          el('a', { href: `${ROADMAP.repo}/blob/main/docs/roadmap.md` }, 'roadmap.md'),
+          '.',
+        ),
+      );
+    </script>
+  </body>
+</html>
