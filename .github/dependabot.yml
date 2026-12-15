@@ -31,6 +31,17 @@ updates:
     commit-message:
       prefix: chore(docker)
 
+  # The Postgres image in compose.yaml, pinned by version and digest.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(docker)
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
