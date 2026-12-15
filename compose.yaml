@@ -1,0 +1,47 @@
+# Local development services. Start with:  docker compose up -d
+#
+# Day to day only Postgres runs here; the API and web app run on the host with
+# `pnpm dev`, where reload and debugging are fastest. The `api` service is
+# opt-in, for checking the production image. See docs/local-development.md.
+
+name: metrolens
+
+services:
+  postgres:
+    # Postgres with the pgvector extension installed, pinned by version and
+    # digest like the Node image. Keep the Postgres major in step with production.
+    image: pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    environment:
+      # Local-only credentials. The defaults match .env.example.
+      POSTGRES_USER: ${POSTGRES_USER:-metrolens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-metrolens}
+      POSTGRES_DB: ${POSTGRES_DB:-metrolens}
+    ports:
+      # Bound to 127.0.0.1 so the database is reachable from this machine only,
+      # not from other devices on the network.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      # A named volume, so data survives `docker compose down`.
+      # `docker compose down --volumes` deletes it for a clean start.
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Other services, and scripts, can wait until the database accepts connections.
+      test: ['CMD-SHELL', 'pg_isready --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    # Not started by default. Run the production image with:
+    #   docker compose --profile image up --build api
+    profiles: [image]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - '127.0.0.1:${PORT:-3000}:3000'
+
+volumes:
+  postgres-data:
