@@ -28,7 +28,7 @@
         milestones: [
           {
             name: 'Walking skeleton',
-            target: '2026-12-27',
+            target: '2026-12-28',
             goal: 'Real housing data from ingestion to a chart, live on Azure.',
             steps: [
               [
@@ -70,8 +70,24 @@
               ],
               [
                 'todo',
+                'Agent permissions and sandbox',
+                'Committed permissions that deny secrets and infrastructure changes, Bash sandboxing and a format-on-edit hook.',
+              ],
+              ['todo', 'Shared AGENTS.md', 'Codex reads the same rules as Claude Code.'],
+              [
+                'todo',
+                'Automated agent review',
+                'On pull requests from branches of this repository.',
+              ],
+              [
+                'todo',
                 'One-schema spike',
                 'Prove one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.',
+              ],
+              [
+                'todo',
+                'Project skills',
+                'Adding a tool contract, writing an ADR and a pre-PR check, in .claude/skills.',
               ],
               [
                 'todo',
@@ -121,9 +137,14 @@
           },
           {
             name: 'The agent',
-            target: '2027-01-08',
+            target: '2027-01-12',
             goal: 'Ask a question, get a cited answer with charts and a known cost.',
             steps: [
+              [
+                'todo',
+                'Tool selection evals',
+                'The eval runner, checking for the right tool and valid arguments across two models. Needs no agent loop or data snapshot.',
+              ],
               [
                 'todo',
                 'Agent loop',
@@ -144,7 +165,7 @@
               [
                 'todo',
                 'Source search with citations',
-                'RAG over FHFA and BLS methodology pages and FOMC statements.',
+                'RAG over FHFA, BLS and FRED methodology pages and FOMC statements.',
               ],
               ['todo', 'Tracing', 'OpenTelemetry end to end, exported to Honeycomb.'],
               ['todo', 'Error tracking', 'Sentry for the web app and API.'],
@@ -160,13 +181,37 @@
                 'Monitoring dashboard',
                 'One page at /ops: public cost per answer, speed and data freshness; private spend, runs and errors.',
               ],
-              ['todo', 'Eval runner', 'The first 15 cases, run on a pinned data snapshot.'],
-              ['todo', 'ADR-003', 'pgvector over a dedicated vector database.'],
+              [
+                'todo',
+                'Retrieval evals',
+                'Measure recall@5 and MRR, and choose the embedding model from the results.',
+              ],
+              [
+                'todo',
+                'Golden-answer evals',
+                'The first 15 cases, run on a pinned data snapshot. Not blocking CI yet.',
+              ],
+              [
+                'todo',
+                'Inference provider comparison',
+                'The Claude API directly against Microsoft Foundry on Azure.',
+              ],
+              [
+                'todo',
+                'Engineering workflow doc',
+                'How agents build and check this repository, with measured results.',
+              ],
+              [
+                'todo',
+                'ADR-003',
+                'pgvector over a dedicated vector database, and the embedding model.',
+              ],
+              ['todo', 'ADR-007', 'Inference provider.'],
             ],
           },
           {
             name: 'MCP, auth, evals in CI',
-            target: '2027-01-18',
+            target: '2027-01-20',
             goal: 'Any MCP client can use the tools, and answer quality gates every merge.',
             steps: [
               [
@@ -200,7 +245,7 @@
           },
           {
             name: 'Polish',
-            target: '2027-01-27',
+            target: '2027-01-28',
             goal: 'Fast, accessible and ready for a first-time visitor.',
             steps: [
               ['todo', 'Compare view', 'Compare metros side by side on the dashboard.'],
