@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
-  "globalDependencies": ["eslint.config.mjs", "tsconfig.base.json"],
+  "globalDependencies": ["eslint.config.mjs", "tsconfig.base.json", ".claude/hooks/**"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
