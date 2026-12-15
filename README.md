@@ -67,7 +67,9 @@ Scope, the reasoning behind this design and the milestones are in [docs/roadmap.
 | `apps/api` | NestJS adapter. So far a single `/health` endpoint. |
 | `apps/web` | React app (Vite). So far a shell that shows the API's health. |
 | `tooling` | Tests for repo-wide rules, such as the core import boundary. |
+| `compose.yaml` | Local Postgres with pgvector, and an opt-in run of the API image. |
 | `docs/roadmap.md` | What is planned and in what order. |
+| `docs/local-development.md` | How to run everything locally, and what Docker does. |
 
 More packages and apps appear here as the milestones land.
 
@@ -87,6 +89,8 @@ pnpm dev
 ```
 
 Then open http://localhost:5173. No configuration is needed; `.env.example` lists the optional settings.
+
+The full setup, including the local database and how Docker is used, is in [docs/local-development.md](docs/local-development.md).
 
 Other checks: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm format:check`. CI runs all of them on every pull request.
 

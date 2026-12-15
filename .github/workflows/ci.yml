@@ -40,6 +40,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+      # Catches a broken compose.yaml before someone hits it locally.
+      - name: Validate compose file
+        run: docker compose config --quiet
+
       # Build the production image exactly as a deploy would, then prove it
       # starts and reports the commit it was built from.
       - name: Build API image
