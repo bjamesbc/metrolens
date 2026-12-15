@@ -6,18 +6,20 @@
 # The base image is pinned to an exact version and to the digest of its
 # contents, so the same Dockerfile always builds on the same base. It appears
 # twice, once per stage, written out in full so that Dependabot can update both.
-# Keep the major version in step with .nvmrc.
+# Keep the major version in step with .nvmrc and @types/node.
 
 # ---- build: install everything, compile, then gather only what runs ---------
-FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS build
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
 
-# Corepack ships with Node and provides the pnpm version named in package.json.
-RUN corepack enable
 WORKDIR /repo
 
 # Download dependencies using the lockfile alone. Docker reuses this layer
 # until the lockfile changes, so a code-only change skips the download.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+
+# Install the pnpm version named in package.json, so it is declared in one place.
+# (Node stopped bundling Corepack, which used to do this, in version 25.)
+RUN npm install --global "$(node --print "require('./package.json').packageManager")"
 RUN pnpm fetch
 
 # Now the source. Install links what was fetched, with no network access.
@@ -36,7 +38,7 @@ RUN pnpm --filter "@metrolens/api..." build
 RUN pnpm --filter @metrolens/api deploy --prod --legacy /out
 
 # ---- runtime: the small image that is deployed --------------------------------
-FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runtime
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
