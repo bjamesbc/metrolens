@@ -29,6 +29,7 @@ test-results/
 *.tfstate.*
 *.tfplan
 *.tfvars
+*.tfvars.json
 !*.tfvars.example
 
 # OS/editor

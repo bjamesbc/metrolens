@@ -98,13 +98,14 @@ The local database password in `.env.example` is not a secret: it protects a con
 
 | Guardrail | What it covers |
 |---|---|
-| Blocked | Reading or editing `.env` files (except `.env.example`), Terraform state and variable files; `terraform apply` and `destroy`; force-pushing; `npm install`, because this repository uses pnpm only |
-| Asks you first | Any `az` command, merging a pull request, deleting the local database volume |
+| Blocked | Reading or editing `.env` files (except `.env.example`), Terraform state, plan and variable files; `terraform apply` and `destroy`; force-pushing; `npm install`, because this repository uses pnpm only |
+| Asks you first | Any `az` command, any other `terraform` command (several print or change the state, which can hold secrets), merging a pull request, deleting a Docker volume |
 | Automatic | Prettier formats each file Claude edits |
 
-- **These rules prevent accidents; they are not a security boundary.** A script can still open a file that Claude is blocked from reading. Keep production secrets off your machine: they belong in Key Vault, and only GitHub Actions deploys.
-- **The sandbox depends on your system.** It limits which files and sites a command can reach, and runs on macOS, Linux and WSL2. On Windows itself it is not available, so commands run without it. Docker commands always run outside it, because they need the Docker engine.
-- **Rules are written twice,** for Bash and for PowerShell, because Claude Code matches them separately. Add both when you add one.
+- **These rules prevent accidents; they are not a security boundary.** A script can still open a file that Claude is blocked from reading, and a command written in an unusual way can miss its rule. GitHub's own protection of `main` applies whatever an agent types. Keep production secrets off your machine: they belong in Key Vault, and only GitHub Actions deploys.
+- **The sandbox depends on your system.** It limits which files a command can change and which sites it can reach, and runs on macOS, Linux and WSL2. On Windows itself it is not available, so commands run without it. `docker compose` and `docker build` can run outside it, because they need the Docker engine.
+- **Command rules are written twice,** for Bash and for PowerShell, because Claude Code matches them separately. Add both when you add one.
+- **Worktrees.** A session started in a worktree sits below the main checkout, so rules for secret files start with `//**/`, which matches anywhere on the machine. `.env.*` cannot, because the `.env.example` exception would stop working, so add any new variant by name, as both `Read(//**/.env.x)` and `Edit(//**/.env.x)`.
 - **Personal settings** go in `.claude/settings.local.json`, which is gitignored. They can add rules but cannot lift a block set here.
 
 ## What CI does with Docker
