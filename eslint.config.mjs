@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 /**
  * packages/core is the framework-free centre of the system. Everything listed
  * here belongs in an adapter (apps/*, packages/db), which implements a port
- * that core defines. See CLAUDE.md, "Architecture rules".
+ * that core defines. See AGENTS.md, "Architecture rules".
  */
 const CORE_FORBIDDEN_IMPORTS = [
   { group: ['@nestjs/*'], message: 'NestJS belongs in apps/api.' },
