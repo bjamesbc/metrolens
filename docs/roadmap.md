@@ -40,7 +40,7 @@ Frequencies differ, so every observation stores its period and retrieval date, a
 3. Tools shared by the agent and MCP: `list_metros(set?, state?, query?)`, `get_metric_series(metro, metric, from, to, transform?)`, `compare_metros(metros, metric, period)`, `rank_metros(metric, period, set?, limit)`, `search_sources(query)` (RAG), `build_chart(spec)`.
 4. MCP server: the same tools plus resources (`metro://{cbsa}`, `catalog://metrics`, `sets://{name}`) and a `metro-briefing` prompt, over stdio locally and Streamable HTTP with OAuth 2.1 remotely.
 5. Evals: about 25 golden questions with expected numbers and tools, run on pull requests that touch prompts, tools or models, failing the build under 90%.
-6. Cost and latency: tokens, cost and time on each answer; an `/ops` page with daily totals, p50/p95 latency and eval history.
+6. Cost and latency: tokens, cost and time on each answer; a monitoring dashboard at `/ops` for cost, runs, efficiency, errors and eval history.
 7. Auth: anonymous demo mode with a rate limit, plus GitHub sign-in for a higher daily budget. A global daily spend cap sits above both.
 8. Live deploy, README, design doc and ADRs.
 
@@ -111,6 +111,27 @@ Any MCP client ─HTTP──▶  /mcp (Streamable HTTP)─┘     with a Zod con
 - Cost: input, output and cached tokens plus cost per request, stored in Postgres and on the trace span. Prompt caching for the system prompt and tool definitions, with the saving reported and a test that asserts cache reads actually happen.
 - Spend protection, outermost first: a monthly limit on the Anthropic workspace; a global daily cap, after which the agent declines until 00:00 UTC while the dashboard and MCP tools keep working; per-user daily limits (lower for anonymous visitors); per-request limits on tool rounds and tokens. A kill switch disables the agent without a deploy.
 
+## Monitoring dashboard
+One page at `/ops` in the web app answers "is MetroLens healthy, and what is it costing?" without opening another tool. Anyone can see the public figures; the private ones appear only for the operator.
+
+| Area | What it shows | Who sees it | First shown in |
+|---|---|---|---|
+| Cost per answer | average over the last 30 days | public | milestone 2 |
+| Speed | p50 and p95 time to a full answer, over the last 30 days | public | milestone 2 |
+| Data freshness | last successful ingestion and latest period held, per source | public | milestone 2 |
+| Quality | eval pass rate over time | public | milestone 4 |
+| Spend | today against the global daily cap, this month, and per day | private | milestone 2 |
+| Runs | agent runs per day: answered, failed, declined by a limit | private | milestone 2 |
+| Errors | failed runs and failed tool calls by cause, with a link to Sentry | private | milestone 2 |
+| Efficiency | tokens and tool rounds per answer; share of input tokens read from the prompt cache | private | milestone 4 |
+| MCP usage | calls and errors per tool | private | milestone 4 |
+
+- **Why the split:** live spend, the cap and declined runs would show someone trying to exhaust the daily budget how close they are. The public figures are 30-day averages, so they give no such feedback.
+- **Access:** the API enforces the split. Private figures come from their own endpoint, which refuses a request without operator access; hiding them in the page is not enough. Until sign-in lands in milestone 3, operator access is a single admin password kept in Key Vault, with rate-limited attempts. GitHub sign-in, limited to the operator's account, then replaces it.
+- **Source:** the numbers come from the run, tool-call, ingestion and eval records in Postgres, through core query handlers, so the page needs no paid monitoring product. Honeycomb and Sentry stay the place to investigate a single request or error.
+- Both parts show totals only: never question text, account identifiers or IP hashes.
+- Days are UTC, to match the daily cap. A day with no records shows as no data, not as zero.
+
 ## Privacy
 The housing data is public, but the app stores a small amount of personal data: a GitHub account identifier for signed-in users, and usage counters for rate limits and budgets (keyed by a hashed IP address for anonymous visitors). A privacy note with retention and deletion terms ships with sign-in.
 
@@ -130,12 +151,13 @@ The housing data is public, but the app stores a small amount of personal data: 
 - `RankMetros` and `BuildChart`, with inline charts.
 - RAG over source documents (FHFA/BLS methodology pages, FOMC statements) with citations.
 - OpenTelemetry end to end, Sentry, token and cost logging; the global daily cap and kill switch.
+- Monitoring dashboard at `/ops`, first version: public cost per answer, speed and data freshness; private spend, runs and errors behind an admin password.
 - Ingestion as a scheduled job.
 - First 15 eval cases and the runner on a pinned snapshot. ADR-003 (pgvector over a dedicated vector DB).
 
 **3. MCP, auth, evals in CI.**
 - MCP server over the same handlers (stdio + Streamable HTTP) with resources, the prompt and contract tests; the stdio package published to npm.
-- GitHub sign-in through the hosted authorization server; OAuth 2.1 on `/mcp`; anonymous and per-user limits.
+- GitHub sign-in through the hosted authorization server, which also replaces the `/ops` admin password; OAuth 2.1 on `/mcp`; anonymous and per-user limits.
 - 25 eval cases gating CI with a PR comment.
 - ADR-004 (MCP transport and auth), ADR-005 (eval strategy).
 
@@ -144,7 +166,7 @@ The housing data is public, but the app stores a small amount of personal data: 
 - Storybook for 8 to 10 components; accessibility audit (keyboard, screen reader, contrast, a data-table alternative for every chart).
 - Lighthouse CI budgets for LCP (< 2.5 s), CLS (< 0.1) and Total Blocking Time. INP (< 200 ms) cannot be measured in a lab run, so it is measured from real visits.
 - First-visit experience: the API and database both sleep when idle, so add a keep-warm check, explicit loading states, and cached example answers for when the daily cap is reached.
-- `/ops` page. Playwright e2e for 3 flows. Design doc and README.
+- Monitoring dashboard completed: efficiency, eval history and MCP usage. Playwright e2e for 3 flows. Design doc and README.
 
 **5. After launch.** Permits, net migration and population, and median rent ingestion; saved conversations; eval set to about 40 cases.
 
