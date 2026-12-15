@@ -4,7 +4,7 @@ How to run MetroLens on your machine, and what Docker is doing while you do.
 
 ## Quick start
 
-Requires Node 24, pnpm 10 and Docker Desktop (running).
+Requires Node 26, pnpm 10 and Docker Desktop (running).
 
 ```sh
 pnpm install

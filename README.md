@@ -75,7 +75,7 @@ More packages and apps appear here as the milestones land.
 
 ## Getting started
 
-Requires Node 24 and pnpm 10.
+Requires Node 26 and pnpm 10.
 
 ```sh
 pnpm install
