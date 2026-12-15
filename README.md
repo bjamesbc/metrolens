@@ -2,7 +2,7 @@
 
 An open-source AI analyst for US metro housing data. Ask a question such as "Is Phoenix cooling faster than Tampa?" and an agent answers from public data, with the numbers, a chart and the sources it used.
 
-> **Status: early development.** The repository foundation is in place (workspace, strict TypeScript, linting, CI). The product features described in the [roadmap](docs/roadmap.md) are not built yet.
+> **Status: milestone 1 in progress.** Working today: the API and web shells, a production API image that CI builds and smoke-tests, and a local Postgres with pgvector. Not built yet: the housing data, the agent, the MCP server and a hosted demo. The [roadmap](docs/roadmap.md) has the order.
 
 ## The idea
 
@@ -96,7 +96,14 @@ Other checks: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm format:check`. 
 
 ## How this is built
 
-Changes land through small pull requests into a protected `main`, each with passing CI. The code is written with AI assistance (Claude Code) and reviewed by me before it merges; the commit trailers say so.
+Claude Code writes most of the code, and I plan the work, review every change and decide what merges. Commits it helped write say so in their trailers. These checks apply to every change, whoever wrote it:
+
+- **Written rules.** [CLAUDE.md](CLAUDE.md) holds the architecture rules, commands and conventions that the agent reads at the start of every session.
+- **Rules enforced by tools.** The core import boundary is a lint rule with its own tests, so it does not depend on the agent or a reviewer remembering it.
+- **Small pull requests.** `main` is protected: every change goes through a pull request, and CI must pass before it can merge.
+- **Careful dependencies.** New package versions wait seven days before they can be installed, CI actions are pinned to a commit, and Docker base images to a digest.
+
+Project skills, committed agent permissions and automated agent review come next; they are part of milestone 1 in the roadmap.
 
 ## License
 
