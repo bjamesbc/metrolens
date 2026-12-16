@@ -6,8 +6,9 @@ export interface Nation {
 }
 
 /**
- * A metropolitan statistical area: one or more counties around a city of at least 50,000 people,
- * as the Office of Management and Budget (OMB) defines it.
+ * A metropolitan statistical area, as the Office of Management and Budget (OMB) defines it: the
+ * counties around an urban area of at least 50,000 people, with the neighbouring counties that
+ * are closely tied to it by commuting.
  */
 export interface Metro {
   readonly kind: 'metro';
