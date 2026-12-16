@@ -104,7 +104,7 @@ Claude Code writes most of the code, and I plan the work, review every change an
 - **Small pull requests.** `main` is protected: every change goes through a pull request, and CI must pass before it can merge.
 - **Careful dependencies.** New package versions wait seven days before they can be installed, CI actions are pinned to a commit, and Docker base images to a digest.
 
-Committed agent permissions block opening local secret files, `terraform apply` and force-pushes, and ask before any Azure command. Project skills come next; they are part of milestone 1 in the roadmap.
+Committed agent permissions block opening local secret files, `terraform apply` and force-pushes, and ask before any Azure command. [Project skills](.claude/skills) hold the steps for recurring work: adding a tool contract, recording a decision, and checking a change before a pull request.
 
 ## License
 
