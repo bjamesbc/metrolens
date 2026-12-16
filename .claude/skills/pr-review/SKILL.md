@@ -59,9 +59,9 @@ Do not report style, formatting or naming you would merely have chosen different
 
 Try to prove each finding wrong before you keep it. Read the code that would have to be wrong, and look for a test or check that already covers it. Keep it only if you can quote the code and name a concrete case that goes wrong, or for a design finding, a concrete change that becomes harder. No findings is a good answer.
 
-## 4. Read the CI result last
+## 4. Read the CI result
 
-Run `gh pr checks <pr number>`. CI starts when you do, so leave it until the end. If a check failed, use `gh run view <run id> --log-failed` to find out why, and report a finding if this change caused it. If a check is still running, say so in `not_checked`. Ignore the checks named "Review" and "Post": they are this review.
+Run `gh pr checks <pr number>`. CI has normally finished before you start. If a check failed, use `gh run view <run id> --log-failed` to find out why, and report a finding if this change caused it. If a check is still running, say so in `not_checked`. Ignore the checks named "Review" and "Post": they are this review.
 
 ## Severity
 

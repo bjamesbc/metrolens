@@ -18,6 +18,13 @@ test('the job that can write does not run the model or hold its token', () => {
   assert.doesNotMatch(postJob, /claude-code-action|CLAUDE_CODE_OAUTH_TOKEN/);
 });
 
+test('the review starts after CI, and still runs when the wait fails', () => {
+  const [, wait, review] = reviewJob.split(/- name: (?:Wait for CI|Review)$/m);
+  assert.match(wait, /gh run watch/);
+  assert.match(wait, /continue-on-error: true/);
+  assert.match(review, /claude-code-action/);
+});
+
 test('pull requests from forks never start a review', () => {
   assert.match(workflow, /^ {2}pull_request:$/m);
   assert.doesNotMatch(workflow, /pull_request_target/);

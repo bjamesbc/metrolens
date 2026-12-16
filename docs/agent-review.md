@@ -5,9 +5,10 @@ Claude reviews pull requests before a person merges them. It skips drafts, and p
 ## The loop
 
 1. Opening a pull request, or pushing to one, starts a round. A newer push cancels a round in progress.
-2. The reviewer reads the whole change, the code around it and the CI result. It follows the instructions in [the `pr-review` skill](../.claude/skills/pr-review/SKILL.md).
-3. A script posts the result as one review and sets the `agent-review` status on the commit.
-4. The author fixes or declines each finding and pushes. The next round checks every open finding again, then reviews what changed since the last complete review and the code those edits affect.
+2. The job waits for CI to finish on the same commit, for at most 10 minutes. The review runs even when CI failed, so that one round reports every problem.
+3. The reviewer reads the whole change, the code around it and the CI result. It follows the instructions in [the `pr-review` skill](../.claude/skills/pr-review/SKILL.md).
+4. A script posts the result as one review and sets the `agent-review` status on the commit.
+5. The author fixes or declines each finding and pushes. The next round checks every open finding again, then reviews what changed since the last complete review and the code those edits affect.
 
 Later rounds report a problem in code that did not change only if the new edits cause it or if it is high. Reviewing everything again on each push would keep raising new, smaller points, and the loop would not settle. The cost is that a medium or low problem missed in the first round may never be reported. After a rebase or another rewrite of the branch, the next round reviews the whole change again.
 

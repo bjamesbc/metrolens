@@ -66,6 +66,24 @@ jobs:
         if: steps.prepare.outputs.skip == ''
         run: git checkout --detach "$HEAD_SHA"
 
+      # CI starts at the same moment as this job. Waiting lets the reviewer read its
+      # result, whether it passed or failed. If CI is stuck, the review goes ahead
+      # after the time limit and reports that the result is missing.
+      - name: Wait for CI
+        if: steps.prepare.outputs.skip == ''
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          find_run() {
+            gh run list --workflow ci.yml --event pull_request --commit "$HEAD_SHA" \
+              --json databaseId --jq '.[0].databaseId // empty'
+          }
+          until run_id=$(find_run) && [ -n "$run_id" ]; do sleep 5; done
+          gh run watch "$run_id" --interval 10 > /dev/null
+
       # The model only gets tools that read, so it cannot install or run the pull
       # request's code. CI runs the tests, in a job without the Claude token. The
       # one script from the pull request that runs in this job is `prepare`, above.
