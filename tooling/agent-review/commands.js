@@ -14,12 +14,18 @@ import {
 const isReviewFile = (path) =>
   path === '.github/workflows/agent-review.yml' || path.startsWith('tooling/agent-review/');
 
+/** The rounds posted so far, and the findings still open from them with their comment threads. */
+function readRounds(github) {
+  const rounds = postedRounds(github.reviews());
+  return { rounds, open: withThreads(openFindings(rounds), github.comments()) };
+}
+
 /**
  * Decides whether to review this commit, and collects the context for the model. The workflow
  * gives the model no tool that reads comments, so it sees only the replies selected here.
  */
 export function prepare(github, { head, maxRounds }) {
-  const rounds = postedRounds(github.reviews());
+  const { rounds, open } = readRounds(github);
   const { round, skip } = nextRound(rounds, head, maxRounds);
   const { title, body } = github.pullRequest();
   return {
@@ -29,7 +35,7 @@ export function prepare(github, { head, maxRounds }) {
       title,
       description: body ?? '',
       last_reviewed_commit: lastReviewedCommit(rounds),
-      open_findings: withThreads(openFindings(rounds), github.comments()),
+      open_findings: open,
       earlier_summaries: rounds.map((posted) => posted.summary),
     },
   };
@@ -37,9 +43,9 @@ export function prepare(github, { head, maxRounds }) {
 
 /**
  * Publishes the round: one review, a reply on each earlier thread that was checked again, and the
- * commit status. `answer` is the model's JSON text, or empty when the review did not finish.
+ * commit status. `answerJson` is empty when the review did not finish.
  */
-export function post(github, { head, maxRounds, skip, answer, model, runUrl }) {
+export function post(github, { head, maxRounds, skip, answerJson, model, runUrl }) {
   const setStatus = (status) =>
     github.setStatus(head, { context: 'agent-review', target_url: runUrl, ...status });
 
@@ -49,19 +55,19 @@ export function post(github, { head, maxRounds, skip, answer, model, runUrl }) {
     setStatus({ state: 'failure', description });
     return;
   }
-  if (!answer) {
+  if (!answerJson) {
     setStatus({ state: 'error', description: 'The review did not finish. See the run.' });
     return;
   }
 
-  const parsedAnswer = JSON.parse(answer);
-  const rounds = postedRounds(github.reviews());
+  const answer = JSON.parse(answerJson);
+  const { rounds, open } = readRounds(github);
   const files = github.files();
   const outcome = buildOutcome({
-    answer: parsedAnswer,
-    round: rounds.length + 1,
+    answer,
+    round: nextRound(rounds, head, maxRounds).round,
     files,
-    earlier: withThreads(openFindings(rounds), github.comments()),
+    earlier: open,
   });
 
   github.postReview({
@@ -69,7 +75,7 @@ export function post(github, { head, maxRounds, skip, answer, model, runUrl }) {
     event: 'COMMENT',
     body: reviewSummary({
       outcome,
-      answer: parsedAnswer,
+      answer,
       head,
       model,
       runUrl,

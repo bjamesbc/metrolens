@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 /**
  * A small client for one pull request, over the `gh` command that GitHub's runners include.
- * It needs GH_TOKEN in the environment: read access for the first four calls, write for the rest.
+ * It needs GH_TOKEN in the environment, with write access for postReview, reply and setStatus.
  * Every call throws when GitHub refuses the request, after `gh` has printed the reason.
  */
 export function createGitHub(repository, number) {

@@ -52,28 +52,11 @@ export function reviewSummary({ outcome, answer, head, model, runUrl, changedRev
     `<sub>Commit ${head.slice(0, 7)}, ${model}, [run](${runUrl})</sub>`,
   ];
   const text = withoutMentions(sections.filter((section) => section !== '').join('\n\n'));
-  return `${roundMarker(stateToRecord(outcome, head))}\n${text}`;
-}
-
-/** What the next round needs to know. The evidence stays out: it is already in the posted text. */
-function stateToRecord({ round, findings, settled, incompleteReason }, head) {
-  return {
-    round,
-    head,
-    complete: incompleteReason === '',
-    findings: findings.map(({ id, severity, path, line, title }) => ({
-      id,
-      severity,
-      path,
-      line,
-      title,
-    })),
-    settled,
-  };
+  return `${roundMarker(outcome, head)}\n${text}`;
 }
 
 function incompleteNote({ incompleteReason }) {
-  return incompleteReason && `**This review is incomplete.** ${incompleteReason.trim()}`;
+  return incompleteReason && `**This review is incomplete.** ${incompleteReason}`;
 }
 
 function findingsTable(findings) {

@@ -11,7 +11,7 @@ Claude reviews pull requests before a person merges them. It skips drafts, and p
 
 Later rounds report a problem in code that did not change only if the new edits cause it or if it is high. Reviewing everything again on each push would keep raising new, smaller points, and the loop would not settle. The cost is that a medium or low problem missed in the first round may never be reported. After a rebase or another rewrite of the branch, the next round reviews the whole change again.
 
-The loop stops after three rounds. What is still open then is for a person to decide.
+The loop stops after three rounds by default. What is still open then is for a person to decide.
 
 ## Answering a review
 

@@ -16,8 +16,25 @@ const TRUSTED_ASSOCIATIONS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const ROUND_MARKER = /^<!-- agent-review-round (.*) -->$/;
 const FINDING_MARKER = /^<!-- agent-review-finding (r\d+-\d+) -->$/;
 
-/** The hidden first line of a review. Escapes ">" so a finding's title cannot close the comment early. */
-export function roundMarker(state) {
+/**
+ * The hidden first line of a review: what the next round needs to know about this one. The evidence
+ * stays out, because the posted text already has it. Escapes ">" so a finding's title cannot close
+ * the comment early.
+ */
+export function roundMarker({ round, findings, settled, incompleteReason }, head) {
+  const state = {
+    round,
+    head,
+    complete: incompleteReason === '',
+    findings: findings.map(({ id, severity, path, line, title }) => ({
+      id,
+      severity,
+      path,
+      line,
+      title,
+    })),
+    settled,
+  };
   return `<!-- agent-review-round ${JSON.stringify(state).replaceAll('>', '\\u003e')} -->`;
 }
 

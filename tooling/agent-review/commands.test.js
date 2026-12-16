@@ -1,5 +1,7 @@
 // Runs whole review loops against a GitHub that remembers what was posted.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import { post, prepare } from './commands.js';
@@ -43,28 +45,35 @@ const finding = (overrides) => ({
   ...overrides,
 });
 
+/** An answer with every field the schema requires and nothing to report. */
+const emptyAnswer = {
+  summary: 'Summary.',
+  findings: [],
+  confirmations: [],
+  checked: [],
+  not_checked: [],
+  incomplete_reason: '',
+};
+
 /** Plays one round, as the workflow does: prepare, the model's answer, post. */
 function playRound(github, head, answer, { maxRounds = 3 } = {}) {
   const { skip, context } = prepare(github, { head, maxRounds });
-  const complete = {
-    summary: 'Summary.',
-    findings: [],
-    confirmations: [],
-    checked: [],
-    not_checked: [],
-    incomplete_reason: '',
-    ...answer,
-  };
   post(github, {
     head,
     maxRounds,
     skip,
-    answer: skip ? '' : JSON.stringify(complete),
+    answerJson: skip ? '' : JSON.stringify({ ...emptyAnswer, ...answer }),
     model: 'model',
     runUrl: 'https://example.com/run',
   });
   return { skip, context, status: github.statuses.at(-1) };
 }
+
+test('these tests answer with the fields that the schema asks the model for', () => {
+  const file = path.join(import.meta.dirname, 'answer.schema.json');
+  const schema = JSON.parse(readFileSync(file, 'utf8'));
+  assert.deepEqual(Object.keys(emptyAnswer), schema.required);
+});
 
 test('a finding is raised, checked again after a fix, and closed', () => {
   const github = createFakeGitHub();
@@ -138,7 +147,7 @@ test('the loop stops at the round limit and asks for a person', () => {
 
 test('a review that did not finish reports an error and posts no review', () => {
   const github = createFakeGitHub();
-  post(github, { head: 'commit-1', maxRounds: 3, skip: '', answer: '' });
+  post(github, { head: 'commit-1', maxRounds: 3, skip: '', answerJson: '' });
   assert.equal(github.statuses[0].state, 'error');
   assert.equal(github.reviews().length, 0);
 });

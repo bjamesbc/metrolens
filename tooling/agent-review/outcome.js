@@ -55,7 +55,7 @@ export function buildOutcome({ answer, round, files, earlier }) {
     rechecked,
     settled: rechecked.filter(isSettled).map((finding) => finding.id),
     blockingCount: [...findings, ...stillOpen].filter(isBlocking).length,
-    incompleteReason: answer.incomplete_reason,
+    incompleteReason: answer.incomplete_reason.trim(),
   };
 }
 

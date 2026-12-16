@@ -22,7 +22,7 @@ if (command === 'prepare') {
   post(github, {
     ...shared,
     skip: env.SKIP,
-    answer: env.ANSWER,
+    answerJson: env.ANSWER,
     model: env.MODEL,
     runUrl: env.RUN_URL,
   });
