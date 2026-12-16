@@ -37,7 +37,7 @@ Frequencies differ, so every observation stores its period and retrieval date, a
 **Must have at launch**
 1. Metro dashboard: all US metros with search, preset metro sets ("Sun Belt 12" is the default), the three launch metrics, trend charts, compare 2 to 3 metros, and rankings.
 2. Ask the analyst: streaming chat; the agent calls tools, shows which tools it used, renders charts inline and cites sources.
-3. Tools shared by the agent and MCP: `list_metros(set?, state?, query?)`, `get_metric_series(metro, metric, from, to, transform?)`, `compare_metros(metros, metric, period)`, `rank_metros(metric, period, set?, limit)`, `search_sources(query)` (RAG), `build_chart(spec)`.
+3. Tools shared by the agent and MCP: `list_metros(set?, state?, query?)`, `get_metric_series(metric, geography, from?, to?, transform?)`, `compare_metros(metros, metric, period)`, `rank_metros(metric, period, set?, limit)`, `search_sources(query)` (RAG), `build_chart(spec)`.
 4. MCP server: the same tools plus resources (`metro://{cbsa}`, `catalog://metrics`, `sets://{name}`) and a `metro-briefing` prompt, over stdio locally and Streamable HTTP with OAuth 2.1 remotely.
 5. Evals: about 25 golden questions with expected numbers and tools, run on pull requests that touch prompts, tools or models, failing the build under 90%.
 6. Cost and latency: tokens, cost and time on each answer; a monitoring dashboard at `/ops` for cost, runs, efficiency, errors and eval history.

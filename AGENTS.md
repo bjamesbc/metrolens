@@ -6,7 +6,7 @@ Optimize for clarity over cleverness: code, commit messages and PR descriptions 
 
 ## Architecture rules (inviolable)
 - `packages/core` holds the domain (Geography, Metric, Observation) and application layer (query handlers, Zod tool contracts). It imports **no** framework code: no NestJS, no Drizzle, no Anthropic SDK, no MCP SDK. Ports (interfaces) live in core; implementations live outside. An ESLint rule enforces this; never disable it.
-- Every tool is defined **once** as a Zod schema in `packages/core/src/tools/`. REST validation, the Claude tool definition, the MCP tool schema and the frontend types are all derived from it. Never hand-write a second copy.
+- Every tool is defined **once** as a Zod schema in `packages/core/src/tools/`. REST validation, the Claude tool definition, the MCP tool schema and the frontend types are all derived from it. Never hand-write a second copy. `docs/tool-contracts.md` explains how, and the limits.
 - Adapters stay thin: `apps/api` (NestJS: REST, auth, agent endpoint, `/mcp`), `apps/mcp-stdio`, `apps/web`. If an adapter has business logic, move it into core.
 - `packages/db` (Drizzle + Postgres/pgvector) implements core's repository ports. `packages/ui` is the design system. `packages/evals` is the eval runner. `apps/ingestion` pulls public data (FHFA, BLS, Census, FRED).
 - All housing data is publicly available and read-only. Ingest a source only if its terms allow redistribution, and record its licence and attribution in `docs/data-sources.md`. Every number stored carries its source, observation period and retrieval date.
