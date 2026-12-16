@@ -31,11 +31,11 @@ This repository is public, so anyone can comment on a pull request, and text can
 - **The model cannot write to GitHub.** It runs in a job whose token can only read. A second job holds the write token, and runs a tested script instead of a model.
 - **The model sees only trusted text.** It gets the description and the replies of people with a role in this repository. It has no tool for reading other comments.
 - **Pull requests from forks are not reviewed.** GitHub does not give them the Claude token. Dependabot's pull requests are skipped for the same reason.
-- **No code from the pull request runs next to the Claude token.** Nothing is installed or executed in that job. CI runs the tests, in a job without the token.
-- **A pull request cannot rewrite its reviewer's instructions.** The skill and `CLAUDE.md` always come from `main`. The workflow and the script do run from the pull request, so when one changes them, the review says so and a person has to read that change.
+- **The model cannot run the pull request's code.** It only gets tools that read, and the job installs no packages. CI runs the tests, in a job without the Claude token.
+- **A pull request cannot rewrite its reviewer's instructions.** The skill and `CLAUDE.md` always come from `main`. The workflow and the script do run from the pull request, and part of the script runs in the job that holds the Claude token. Only people who can push to this repository can change them that way. When a pull request does, the review says so and a person has to read that change.
 - **Only this workflow's own reviews count.** Each review records its round in a hidden comment. The script ignores copies of it from any other account.
 
-The trade-off of running no code is that the reviewer cannot test an idea, only reason about it.
+The trade-off is that the reviewer cannot test an idea, only reason about it.
 
 ## Where things are
 
