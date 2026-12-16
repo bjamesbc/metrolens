@@ -1,6 +1,11 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
-  "globalDependencies": ["eslint.config.mjs", "tsconfig.base.json", ".claude/hooks/**"],
+  "globalDependencies": [
+    "eslint.config.mjs",
+    "tsconfig.base.json",
+    ".claude/hooks/**",
+    ".github/workflows/agent-review.yml"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

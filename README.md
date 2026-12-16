@@ -100,10 +100,11 @@ Claude Code writes most of the code, and I plan the work, review every change an
 
 - **Written rules.** [AGENTS.md](AGENTS.md) holds the architecture rules, commands and conventions that every coding agent reads at the start of a session. [CLAUDE.md](CLAUDE.md) imports it and adds only what is specific to Claude Code.
 - **Rules enforced by tools.** The core import boundary is a lint rule with its own tests, so it does not depend on the agent or a reviewer remembering it.
+- **Independent agent review.** A second agent, with read-only access, reviews my pull requests and checks each finding again after a fix. [How it works](docs/agent-review.md).
 - **Small pull requests.** `main` is protected: every change goes through a pull request, and CI must pass before it can merge.
 - **Careful dependencies.** New package versions wait seven days before they can be installed, CI actions are pinned to a commit, and Docker base images to a digest.
 
-Committed agent permissions block opening local secret files, `terraform apply` and force-pushes, and ask before any Azure command. Project skills and automated agent review come next; they are part of milestone 1 in the roadmap.
+Committed agent permissions block opening local secret files, `terraform apply` and force-pushes, and ask before any Azure command. Project skills come next; they are part of milestone 1 in the roadmap.
 
 ## License
 

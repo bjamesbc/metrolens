@@ -42,6 +42,7 @@ CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order, 
 - Small vertical slices on short branches (`feat/...`, `chore/...`), one PR each into `main`, Conventional Commits. Main is always deployable.
 - `docs/roadmap-status.html` shows progress on the roadmap. Update its `ROADMAP` block in the PR that finishes a step, or that changes the scope in `docs/roadmap.md`.
 - Tests first for core handlers and API endpoints; UI tests after the UI settles. A slice is done when `pnpm typecheck`, `pnpm lint` and `pnpm test` pass and `git diff --stat` has been reviewed.
+- Claude reviews pull requests in rounds (`docs/agent-review.md`). Answer each high or medium finding: fix it, or reply with the reason to decline. Never change the review loop to get a finding to go away.
 - Never skip, disable or weaken a test or lint rule to get green.
 - No secrets in the repo. Local secrets in `.env` (gitignored, with `.env.example` committed); prod secrets in Key Vault.
 - Record significant decisions as short ADRs in `docs/adr/` (context, decision, consequences). Planned: 001 clean core + NestJS adapters, 002 Azure Container Apps + Terraform, 003 pgvector over a vector DB, 004 MCP transport and auth, 005 eval strategy, 006 data model and geography.

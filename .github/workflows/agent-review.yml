@@ -1,0 +1,128 @@
+# Reviews each pull request with Claude, in rounds. docs/agent-review.md explains
+# the loop, how to answer a review and how to change the settings.
+name: Agent review
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+# A newer push makes the review in progress pointless, so cancel it.
+concurrency:
+  group: agent-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  MAX_ROUNDS: ${{ vars.AGENT_REVIEW_MAX_ROUNDS || '3' }}
+  MODEL: claude-opus-5-5
+
+jobs:
+  # Runs the model. This job can only read: if text in a pull request tricks the
+  # model, it still cannot post, push or approve anything.
+  review:
+    name: Review
+    # Pull requests from forks and from Dependabot cannot read the Claude token.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && !github.event.pull_request.draft
+      && !contains(github.event.pull_request.labels.*.name, 'agent-review:skip')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      # For reading what CI concluded about this commit, and why.
+      actions: read
+      checks: read
+      statuses: read
+    outputs:
+      skip: ${{ steps.prepare.outputs.skip }}
+      answer: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      # GitHub's merge commit, the same version this workflow file came from, with
+      # the full history so the reviewer can compare with main and read the log.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Prepare the round
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTEXT_FILE: ${{ runner.temp }}/agent-review/context.json
+        run: node tooling/agent-review/cli.js prepare
+
+      # Line numbers in the review must belong to the pull request's own commit.
+      - name: Switch to the pull request's commit
+        if: steps.prepare.outputs.skip == ''
+        run: git checkout --detach "$HEAD_SHA"
+
+      # The model only gets tools that read, so it cannot install or run the pull
+      # request's code. CI runs the tests, in a job without the Claude token. The
+      # one script from the pull request that runs in this job is `prepare`, above.
+      #
+      # Before the model starts, the action replaces .claude/ and CLAUDE.md with
+      # main's versions, so a pull request cannot rewrite its reviewer's
+      # instructions. It keeps the pull request's versions in .claude-pr/.
+      - name: Review
+        id: claude
+        if: steps.prepare.outputs.skip == ''
+        uses: anthropics/claude-code-action@ae68417a745a5df4b2124873632bd73a2255e6f6 # v1.0.259
+        with:
+          # Uses a Claude subscription. Never add an API key to this workflow: it
+          # would take priority over this token and bill every review.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          # The sandbox would block the calls to GitHub that read CI results.
+          settings: '{"sandbox": {"enabled": false}}'
+          prompt: |
+            /pr-review ${{ github.event.pull_request.number }} --base origin/${{ github.event.pull_request.base.ref }} --context ${{ runner.temp }}/agent-review/context.json
+
+            If the pr-review skill is not installed, this pull request is the one that adds it:
+            follow .claude-pr/.claude/skills/pr-review/SKILL.md instead.
+          claude_args: |
+            --model ${{ env.MODEL }}
+            --effort ${{ vars.AGENT_REVIEW_EFFORT || 'high' }}
+            --max-turns 80
+            --add-dir ${{ runner.temp }}/agent-review
+            --json-schema '${{ steps.prepare.outputs.schema }}'
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git blame:*),Bash(git merge-base:*),Bash(gh pr checks:*),Bash(gh run view:*)"
+            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**)"
+
+  # Publishes the answer. This job can write, so it runs a script and no model.
+  # It also runs when the review failed, so the status never shows an old result.
+  post:
+    name: Post
+    needs: review
+    if: always() && needs.review.result != 'skipped' && needs.review.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Post the review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIP: ${{ needs.review.outputs.skip }}
+          ANSWER: ${{ needs.review.outputs.answer }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tooling/agent-review/cli.js post
