@@ -12,7 +12,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "eslint .",
+    "lint": "turbo run build --filter=\"./packages/*\" --output-logs=errors-only && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

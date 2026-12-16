@@ -25,7 +25,7 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm install`: install everything for every workspace package.
 - `pnpm build`: compile all packages, dependencies first.
 - `pnpm typecheck`: type-check all packages.
-- `pnpm lint`: ESLint for the whole repo, including the core import boundary.
+- `pnpm lint`: ESLint for the whole repo, including the core import boundary. It builds `packages/*` first, because the type-aware rules read their compiled types.
 - `pnpm format` / `pnpm format:check`: apply or verify Prettier formatting.
 - `pnpm test`: run every package's tests.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.

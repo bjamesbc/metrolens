@@ -111,9 +111,9 @@ describe('the definition a model reads', () => {
     expect(tools[0]).toMatchObject({
       name: claudeTool.name,
       description: claudeTool.description,
-      inputSchema: claudeTool.input_schema,
       annotations: { readOnlyHint: true },
     });
+    expect(tools[0]?.inputSchema).toEqual(claudeTool.input_schema);
   });
 });
 
