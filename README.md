@@ -64,6 +64,7 @@ Scope, the reasoning behind this design and the milestones are in [docs/roadmap.
 | Path | Purpose |
 |---|---|
 | `packages/core` | Domain and application layer. No framework imports. |
+| `packages/db` | Postgres tables and migrations (Drizzle), and loading the list of metros. |
 | `apps/api` | NestJS adapter. So far a single `/health` endpoint. |
 | `apps/web` | React app (Vite). So far a shell that shows the API's health. |
 | `tooling` | Tests for repo-wide rules, such as the core import boundary. |
@@ -75,7 +76,7 @@ More packages and apps appear here as the milestones land.
 
 ## Getting started
 
-Requires Node 26 and pnpm 10.
+Requires Node 26, pnpm 10 and, for the database tests, Docker running.
 
 ```sh
 pnpm install

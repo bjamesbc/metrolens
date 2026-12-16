@@ -4,7 +4,8 @@
     "eslint.config.mjs",
     "tsconfig.base.json",
     ".claude/hooks/**",
-    ".github/workflows/agent-review.yml"
+    ".github/workflows/agent-review.yml",
+    "compose.yaml"
   ],
   "tasks": {
     "build": {

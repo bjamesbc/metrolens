@@ -144,7 +144,9 @@ The housing data is public, but the app stores a small amount of personal data: 
 - A spike proving one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.
 - Geography reference table for all MSAs with divisions; "Sun Belt 12" as the first metro set.
 - Ingestion for the three launch metrics from bulk files, run by hand. `docs/data-sources.md` with licence and attribution per source.
-- `ListMetros`, `GetMetricSeries` and `CompareMetros` with tests, and REST endpoints over them.
+- `ListMetros`, `GetMetricSeries` and `CompareMetros` with tests.
+- Validated settings: each app reads its environment variables in one `config.ts`, checked with Zod at startup. Local defaults apply in development only; in production a missing setting stops the app with a clear message. A lint rule keeps `process.env` out of the rest of the code.
+- REST endpoints over the three handlers.
 - React shell with tokens, metro search and one chart.
 - One-time manual bootstrap (Terraform state storage, the deploy identity for GitHub OIDC), then Terraform for Container Apps, Container Registry, Static Web Apps and Key Vault, deploying from main. Live on the default Azure hostnames first; the custom domains `metrolens.sunbeltpulse.com` and `api.metrolens.sunbeltpulse.com` follow as a separate slice.
 - ADR-001 (clean core + NestJS adapters), ADR-002 (Azure Container Apps + Terraform), ADR-006 (data model and geography).

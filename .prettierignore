@@ -6,3 +6,6 @@ coverage/
 
 # Prose and tables are formatted by hand
 *.md
+
+# Migrations are written by Drizzle
+packages/db/migrations/
