@@ -12,6 +12,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "db:migrate": "turbo run build --filter=@metrolens/db --output-logs=errors-only && pnpm --filter @metrolens/db db:migrate",
     "lint": "turbo run build --filter=\"./packages/*\" --output-logs=errors-only && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
