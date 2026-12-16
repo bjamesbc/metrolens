@@ -86,9 +86,6 @@ jobs:
           settings: '{"sandbox": {"enabled": false}}'
           prompt: |
             /pr-review ${{ github.event.pull_request.number }} --base origin/${{ github.event.pull_request.base.ref }} --context ${{ runner.temp }}/agent-review/context.json
-
-            If the pr-review skill is not installed, this pull request is the one that adds it:
-            follow .claude-pr/.claude/skills/pr-review/SKILL.md instead.
           claude_args: |
             --model ${{ env.MODEL }}
             --effort ${{ vars.AGENT_REVIEW_EFFORT || 'high' }}

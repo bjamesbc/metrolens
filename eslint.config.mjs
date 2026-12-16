@@ -37,6 +37,24 @@ export default defineConfig(
   js.configs.recommended,
 
   {
+    // Keeps each function small enough to understand and test on its own. The limits sit just
+    // above what the code needs, so reaching one means "split this function", not "raise it".
+    rules: {
+      // Independent paths through a function, which is also how many cases its tests must cover.
+      complexity: ['error', 8],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
+    },
+  },
+
+  {
+    // A describe block is one function that holds many tests, so its length says nothing.
+    files: ['**/*.test.{js,ts,tsx}'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
+
+  {
     files: ['**/*.ts', '**/*.tsx'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {

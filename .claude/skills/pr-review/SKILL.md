@@ -46,11 +46,18 @@ When you review only what is new, report a problem in code that did not change o
 - broken rules from `AGENTS.md`, above all the architecture rules and the rules about data: sources and periods recorded, no invented or filled-in values;
 - security problems: secrets, missing authorization, injection, workflow permissions;
 - tests that are missing, or that would still pass if the behaviour broke;
-- comments, documentation or pull request claims that are untrue.
+- comments, documentation or pull request claims that are untrue;
+- design that will make the code harder to change:
+  - a module or function with more than one responsibility, or a dependency that points the wrong way;
+  - the same rule or knowledge written in two places that can drift apart. Similar lines that mean different things are not duplication;
+  - an abstraction, option or layer that nothing needs yet;
+  - a name that misleads.
+
+Judge design first, because a better design can make other findings disappear. Simple wins: when a principle such as SOLID or DRY would add more code than it saves, leave the code alone. A design finding must name what becomes harder or goes wrong, and give the replacement. It is low, unless it breaks a rule in `AGENTS.md`. Report at most five, the most valuable ones.
 
 Do not report style, formatting or naming you would merely have chosen differently. Do not report what CI already catches.
 
-Try to prove each finding wrong before you keep it. Read the code that would have to be wrong, and look for a test or check that already covers it. Keep it only if you can quote the code and name a concrete case that goes wrong. No findings is a good answer.
+Try to prove each finding wrong before you keep it. Read the code that would have to be wrong, and look for a test or check that already covers it. Keep it only if you can quote the code and name a concrete case that goes wrong, or for a design finding, a concrete change that becomes harder. No findings is a good answer.
 
 ## 4. Read the CI result last
 

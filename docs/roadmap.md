@@ -67,6 +67,7 @@ Frequencies differ, so every observation stores its period and retrieval date, a
 - **Data:** Postgres with pgvector (Neon in production, Docker locally).
 - **Infra:** Docker; Terraform (azurerm) for Azure Container Apps, Container Registry, Key Vault and Static Web Apps; GitHub Actions with OIDC to Azure.
 - **Agent workflow:** Claude Code with project skills and committed permissions; Codex reads the same rules through `AGENTS.md`; automated agent review on pull requests. `docs/engineering-workflow.md` will describe it in milestone 2.
+- **Code quality:** ESLint limits on function size and complexity, and StrykerJS for mutation testing. These are the standard tools for this TypeScript stack, chosen over the Python-based `crapper` and `mutator`. There is no CRAP score (complexity weighted by missing coverage): for fully tested code it equals the complexity that lint already limits.
 - **Observability:** OpenTelemetry traces for every request, tool call and model call (token counts as span attributes) exported to Honeycomb; Sentry for frontend and API errors.
 
 ## Architecture
@@ -138,7 +139,7 @@ The housing data is public, but the app stores a small amount of personal data: 
 
 ## Milestones
 **1. Walking skeleton.**
-- Agent workflow for building the repo: project skills in `.claude/skills/` (adding a tool contract, writing an ADR, a pre-PR check), a shared `AGENTS.md`, committed agent permissions that deny secrets and infrastructure changes, Bash sandboxing, a format-on-edit hook, and automated agent review on pull requests from branches of this repository.
+- Agent workflow for building the repo: project skills in `.claude/skills/` (adding a tool contract, writing an ADR, a pre-PR check), a shared `AGENTS.md`, committed agent permissions that deny secrets and infrastructure changes, Bash sandboxing, a format-on-edit hook, lint limits on function size and complexity, and automated agent review on pull requests from branches of this repository.
 - Monorepo and layout, Docker Compose, CI (install, build, typecheck, lint, test).
 - A spike proving one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.
 - Geography reference table for all MSAs with divisions and the crosswalk; "Sun Belt 12" as the first metro set.
@@ -156,6 +157,7 @@ The housing data is public, but the app stores a small amount of personal data: 
 - Monitoring dashboard at `/ops`, first version: public cost per answer, speed and data freshness; private spend, runs and errors behind an admin password.
 - Ingestion as a scheduled job.
 - `packages/evals` runner, built in layers: tool selection first (right tool, valid arguments, injection and "not in the data" cases, compared across two models), then retrieval quality (recall@5, MRR), then the first 15 golden-answer cases on a pinned snapshot. Non-blocking in CI until milestone 3.
+- Mutation testing of `packages/core` with StrykerJS: it makes small breaks in the code and checks that a test fails. Run on demand and reported, not a CI gate.
 - Inference provider comparison: the Claude API directly vs Microsoft Foundry on Azure.
 - `docs/engineering-workflow.md`: how agents build and check this repo, with measured results.
 - ADR-003 (pgvector over a dedicated vector DB, and the embedding model), ADR-007 (inference provider).
