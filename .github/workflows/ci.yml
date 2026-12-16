@@ -38,6 +38,20 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm typecheck
+
+      # The database tests start containers from public images on Docker Hub. Docker Hub
+      # has refused these downloads with "incorrect username or password", although this
+      # workflow never logs in. Public images need no login, so drop any that the runner
+      # has. Downloading Postgres here also allows a retry, which the tests do not have.
+      - name: Download the test database
+        run: |
+          docker logout
+          for attempt in 1 2 3; do
+            docker compose pull --quiet postgres && exit 0
+            sleep 10
+          done
+          exit 1
+
       - run: pnpm test
 
       # Catches a broken compose.yaml before someone hits it locally.
