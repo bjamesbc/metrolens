@@ -27,7 +27,7 @@ All housing data comes from publicly available sources (FHFA, BLS, Census, FRED)
 The mortgage rate series is Freddie Mac's survey as republished by FRED, and Freddie Mac's terms restrict redistribution. Until written permission is granted, the national rate at launch is the 10-year Treasury yield, a US government series that mortgage rates track closely, and it is always labelled as a Treasury yield, not a mortgage rate.
 
 **Geography.** Sources do not share one clean metro list, so MetroLens fixes its own:
-- Metros follow one pinned OMB delineation (the 2023 definitions), keyed by CBSA code. A crosswalk maps codes from older vintages in historical files.
+- Metros follow one pinned OMB delineation (the 2023 definitions), keyed by CBSA code. The launch sources already use these codes. A crosswalk from older codes is built with the first source whose historical files need one.
 - FHFA reports the largest metros by metropolitan division and publishes no figure for the metro as a whole. Divisions are stored as child geographies of their metro. A request for the metro returns its principal division by default, with a visible note, and the other divisions on request. MetroLens never computes a metro value the source did not publish.
 - Missing data is reported as missing, never filled in. FHFA leaves a quarter blank when a metro has too few transactions.
 
@@ -45,7 +45,7 @@ Frequencies differ, so every observation stores its period and retrieval date, a
 8. Live deploy, README, design doc and ADRs.
 
 **After launch**
-- The remaining metrics: building permits, net migration and population, median rent.
+- The remaining metrics: building permits, net migration and population, median rent, with a crosswalk from older metro codes where their files need one.
 - Saved conversations for signed-in users.
 - Eval set grown to about 40 cases.
 
@@ -142,7 +142,7 @@ The housing data is public, but the app stores a small amount of personal data: 
 - Agent workflow for building the repo: project skills in `.claude/skills/` (adding a tool contract, writing an ADR, a pre-PR check), a shared `AGENTS.md`, committed agent permissions that deny secrets and infrastructure changes, Bash sandboxing, a format-on-edit hook, lint limits on function size and complexity, and automated agent review on pull requests from branches of this repository.
 - Monorepo and layout, Docker Compose, CI (install, build, typecheck, lint, test).
 - A spike proving one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.
-- Geography reference table for all MSAs with divisions and the crosswalk; "Sun Belt 12" as the first metro set.
+- Geography reference table for all MSAs with divisions; "Sun Belt 12" as the first metro set.
 - Ingestion for the three launch metrics from bulk files, run by hand. `docs/data-sources.md` with licence and attribution per source.
 - `ListMetros`, `GetMetricSeries` and `CompareMetros` with tests, and REST endpoints over them.
 - React shell with tokens, metro search and one chart.
