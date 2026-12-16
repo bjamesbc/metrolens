@@ -99,7 +99,7 @@ Other checks: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm format:check`. 
 Claude Code writes most of the code, and I plan the work, review every change and decide what merges. Commits it helped write say so in their trailers. These checks apply to every change, whoever wrote it:
 
 - **Written rules.** [AGENTS.md](AGENTS.md) holds the architecture rules, commands and conventions that every coding agent reads at the start of a session. [CLAUDE.md](CLAUDE.md) imports it and adds only what is specific to Claude Code.
-- **Rules enforced by tools.** The core import boundary is a lint rule with its own tests, so it does not depend on the agent or a reviewer remembering it.
+- **Rules enforced by tools.** The core import boundary is a lint rule with its own tests, so it does not depend on the agent or a reviewer remembering it. Lint also limits how long and complex a function can get.
 - **Independent agent review.** A second agent, with read-only access, reviews my pull requests and checks each finding again after a fix. [How it works](docs/agent-review.md).
 - **Small pull requests.** `main` is protected: every change goes through a pull request, and CI must pass before it can merge.
 - **Careful dependencies.** New package versions wait seven days before they can be installed, CI actions are pinned to a commit, and Docker base images to a digest.

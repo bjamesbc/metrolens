@@ -22,6 +22,8 @@ The loop stops after three rounds by default. What is still open then is for a p
 
 A finding on a line that cannot take a comment also appears in the summary, whatever its severity.
 
+One review covers bugs, security, tests and design. Design findings, such as duplicated rules or needless abstraction, are low unless they break a rule in `AGENTS.md`, and there are at most five per review. The reviewer never edits code, so a design fix is pushed like any other change and the next round checks it for bugs. Size and complexity limits are lint rules in `eslint.config.mjs`, not a matter for the reviewer.
+
 The reviewer never approves a pull request. Its status does not block a merge by itself: green means no high or medium finding is open, and red means that one is, or that the review did not finish. A person always decides.
 
 ## Why it is built this way
