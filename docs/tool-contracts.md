@@ -17,7 +17,7 @@ Every MetroLens tool is defined once, as a contract in `packages/core/src/tools/
 
 - **The idea holds.** The adapters contain nothing about a specific tool, so a new tool needs a contract and a handler, not new validation.
 - **A URL carries only text.** REST has to turn text into numbers and lists before the check. The conversion reads the contract's JSON Schema, so the contract itself stays strict for Claude and MCP. Booleans are not converted yet, because no planned tool has one.
-- **Rules across two arguments are invisible to the model.** JSON Schema cannot say that `from` must not be later than `to`, and Zod leaves the rule out without a warning. It still runs on every call. The description has to state it too.
+- **Rules written with `refine` are invisible to the model.** An example is that `from` must not be later than `to`. Zod leaves such a rule out of the JSON Schema without a warning, even when it is about a single argument. It still runs on every call. The description has to state it too.
 - **Defaults depend on the side you look from.** An argument with a default is optional for the caller and always present for the handler. The JSON Schema must be generated from the input side (`io: 'input'`), or it tells the model that the argument is required.
 - **Claude never sees the output schema.** A Claude tool definition has no place for one, while MCP clients receive it. What a model needs to read a result correctly, such as what an empty list means, belongs in the tool's description.
 - **Misspelled arguments must be errors.** `z.strictObject` refuses them. With `z.object` the call would succeed and answer a different question.

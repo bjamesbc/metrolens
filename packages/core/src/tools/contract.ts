@@ -35,8 +35,8 @@ export type InputJsonSchema = z.core.JSONSchema.ObjectSchema;
 /**
  * The JSON Schema a caller must satisfy. An argument with a default is optional in it.
  *
- * JSON Schema cannot express a rule that involves two arguments, such as "`from` is not after
- * `to`". Zod leaves such a rule out without a warning, so also state it in a description.
+ * Zod leaves out every rule written with `refine`, such as "`from` is not after `to`", without a
+ * warning. Also state such a rule in a description.
  *
  * @throws When the input is not an object, which neither Claude nor MCP accepts.
  */
