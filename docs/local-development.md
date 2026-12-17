@@ -15,7 +15,7 @@ pnpm dev                      # API on :3000 and web app on :5173, reloading on 
 
 Open http://localhost:5173. To stop: `Ctrl+C` for the apps, `docker compose down` for the database.
 
-To load real data, run `pnpm ingest house-prices`. [ingestion.md](ingestion.md) explains what it does.
+To load real data, run `pnpm ingest house-prices` and `pnpm ingest treasury-yield`. [ingestion.md](ingestion.md) explains what they do.
 
 Run `pnpm db:migrate` again whenever a pull has added a migration. Running it when nothing changed is harmless.
 

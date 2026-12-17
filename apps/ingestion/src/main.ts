@@ -4,10 +4,14 @@ import { ImportObservations } from '@metrolens/core';
 import { PostgresObservationStore, withDatabase } from '@metrolens/db';
 
 import { download } from './download.js';
+import { treasuryYield } from './federal-reserve/treasury-yield.js';
 import { housePrices } from './fhfa/house-prices.js';
 import type { MetricSource } from './metric-source.js';
 
-const SOURCES = new Map<string, MetricSource>([['house-prices', housePrices]]);
+const SOURCES = new Map<string, MetricSource>([
+  ['house-prices', housePrices],
+  ['treasury-yield', treasuryYield],
+]);
 
 const source = SOURCES.get(process.argv[2] ?? '');
 if (source === undefined) {
@@ -27,5 +31,5 @@ const { observationCount, placeCount, latestPeriodStart } = await withDatabase((
   }),
 );
 console.log(
-  `Stored ${String(observationCount)} numbers of ${metricId} for ${String(placeCount)} places. The latest period starts on ${latestPeriodStart}.`,
+  `Stored ${String(observationCount)} numbers of ${metricId}. Places: ${String(placeCount)}. The latest period starts on ${latestPeriodStart}.`,
 );

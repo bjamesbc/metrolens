@@ -14,6 +14,6 @@ const STARTS_PERIOD: Record<Frequency, (day: Date) => boolean> = {
 export function isPeriodStart(frequency: Frequency, date: string): boolean {
   const day = new Date(`${date}T00:00:00Z`);
   // JavaScript reads April 31 as May 1, so a date exists only if it comes back unchanged.
-  const exists = !Number.isNaN(day.getTime()) && day.toISOString().startsWith(date);
+  const exists = !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === date;
   return exists && STARTS_PERIOD[frequency](day);
 }
