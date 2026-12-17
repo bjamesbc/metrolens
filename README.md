@@ -52,10 +52,10 @@ flowchart LR
   core -- "repository ports" --> db
   db --> pg
   sources --> ingestion
-  ingestion --> pg
+  ingestion --> core
 ```
 
-Every arrow into `packages/core` is an adapter calling the same query handlers. The core defines the repository interfaces it needs, and `packages/db` implements them, so the core never imports a database library. The local MCP package has no database, so it reaches the data through the public REST API.
+Every arrow into `packages/core` is an adapter. The API and the agent call the same query handlers, and the ingestion calls the step that checks and saves the numbers. The core defines the repository interfaces it needs, and `packages/db` implements them, so the core never imports a database library. The local MCP package has no database, so it reaches the data through the public REST API.
 
 Scope, the reasoning behind this design and the milestones are in [docs/roadmap.md](docs/roadmap.md).
 
@@ -64,12 +64,14 @@ Scope, the reasoning behind this design and the milestones are in [docs/roadmap.
 | Path | Purpose |
 |---|---|
 | `packages/core` | Domain and application layer. No framework imports. |
-| `packages/db` | Postgres tables and migrations (Drizzle), and loading the list of metros. |
+| `packages/db` | Postgres tables and migrations (Drizzle), loading the list of metros and metrics, and storing the imported numbers. |
 | `apps/api` | NestJS adapter. So far a single `/health` endpoint. |
+| `apps/ingestion` | Downloads public data and stores it. So far house prices. |
 | `apps/web` | React app (Vite). So far a shell that shows the API's health. |
 | `tooling` | Tests for repo-wide rules, such as the core import boundary. |
 | `compose.yaml` | Local Postgres with pgvector, and an opt-in run of the API image. |
 | `docs/roadmap.md` | What is planned and in what order. |
+| `docs/ingestion.md` | How data gets into the database, and what is custom for each source. |
 | `docs/local-development.md` | How to run everything locally, and what Docker does. |
 
 More packages and apps appear here as the milestones land.

@@ -92,7 +92,7 @@ export const observations = pgTable(
     periodStart: date('period_start').notNull(),
     /** The published value, in the metric's unit. Trailing zeros are not kept: 3.60 is read as 3.6. */
     value: numeric({ mode: 'number' }).notNull(),
-    /** The day MetroLens downloaded this number from the source. */
+    /** The day MetroLens downloaded this number from the source, in UTC. */
     retrievedOn: date('retrieved_on').notNull(),
   },
   (table) => [

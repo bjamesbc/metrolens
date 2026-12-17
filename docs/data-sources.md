@@ -41,3 +41,17 @@ What each publisher allows, with the page that says so. Read on 2026-12-16. This
 - **Added by MetroLens:** the `US` entry for national series.
 
 The file was converted once, because the delineation is pinned.
+
+## House prices
+
+| | |
+|---|---|
+| Publisher | Federal Housing Finance Agency (FHFA) |
+| Data | House Price Index, all-transactions, not seasonally adjusted, quarterly. Index, 1995 Q1 = 100 |
+| Files | [hpi_at_metro.csv](https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_metro.csv) and [hpi_at_multid_metro.xlsx](https://www.fhfa.gov/hpi/download/quarterly_datasets/hpi_at_multid_metro.xlsx), listed on the [index page](https://www.fhfa.gov/data/hpi) |
+| Retrieved | At each import. Every stored number has the date |
+| Licence | Public domain. See [FHFA's policy](#sources-we-use-or-plan-to-use), which also requires a notice |
+| Attribution | "Source: FHFA HPI®" |
+| Stored in | The `observations` table, as `house_price_index` |
+
+[ingestion.md](ingestion.md#house-prices-fhfa) describes what we read from each file and what we leave out.

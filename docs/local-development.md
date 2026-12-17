@@ -15,6 +15,8 @@ pnpm dev                      # API on :3000 and web app on :5173, reloading on 
 
 Open http://localhost:5173. To stop: `Ctrl+C` for the apps, `docker compose down` for the database.
 
+To load real data, run `pnpm ingest house-prices`. [ingestion.md](ingestion.md) explains what it does.
+
 Run `pnpm db:migrate` again whenever a pull has added a migration. Running it when nothing changed is harmless.
 
 No configuration is needed. To change a port or an address, copy `.env.example` to `.env` and edit it.
@@ -91,7 +93,7 @@ One image runs everywhere; only the configuration differs.
 - `.env.example` is committed and lists every setting with a safe local value.
 - `.env` is your own copy and is gitignored.
 - The image contains no settings beyond defaults and no secrets.
-- Only the dev script and `pnpm db:migrate` load `.env`. The compiled API and the container read real environment variables and nothing else, so a stray file cannot change production behaviour.
+- Only the dev script, `pnpm db:migrate` and `pnpm ingest` load `.env`. The compiled API and the container read real environment variables and nothing else, so a stray file cannot change production behaviour.
 
 The local database password in `.env.example` is not a secret: it protects a container that listens on your machine only and holds public data.
 
