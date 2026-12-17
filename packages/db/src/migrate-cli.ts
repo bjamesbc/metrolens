@@ -1,5 +1,5 @@
 // `pnpm db:migrate`: brings the database in DATABASE_URL up to date.
-import { GEOGRAPHIES } from '@metrolens/core';
+import { GEOGRAPHIES, METRICS } from '@metrolens/core';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
@@ -21,7 +21,9 @@ const client = new pg.Client({ connectionString });
 await client.connect();
 try {
   await migrateDatabase(drizzle(client));
-  console.log(`Up to date, with ${String(GEOGRAPHIES.length)} places.`);
+  console.log(
+    `Up to date, with ${String(GEOGRAPHIES.length)} places and ${String(METRICS.length)} metrics.`,
+  );
 } finally {
   await client.end();
 }

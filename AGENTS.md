@@ -8,7 +8,7 @@ Optimize for clarity over cleverness: code, commit messages and PR descriptions 
 - `packages/core` holds the domain (Geography, Metric, Observation) and application layer (query handlers, Zod tool contracts). It imports **no** framework code: no NestJS, no Drizzle, no Anthropic SDK, no MCP SDK. Ports (interfaces) live in core; implementations live outside. An ESLint rule enforces this; never disable it.
 - Every tool is defined **once** as a Zod schema in `packages/core/src/tools/`. REST validation, the Claude tool definition, the MCP tool schema and the frontend types are all derived from it. Never hand-write a second copy. `docs/tool-contracts.md` explains how, and the limits.
 - Adapters stay thin: `apps/api` (NestJS: REST, auth, agent endpoint, `/mcp`), `apps/mcp-stdio`, `apps/web`. If an adapter has business logic, move it into core.
-- `packages/db` (Drizzle + Postgres/pgvector) implements core's repository ports. `packages/ui` is the design system. `packages/evals` is the eval runner. `apps/ingestion` pulls public data (FHFA, BLS, Census, FRED).
+- `packages/db` (Drizzle + Postgres/pgvector) implements core's repository ports. `packages/ui` is the design system. `packages/evals` is the eval runner. `apps/ingestion` pulls public data (FHFA, BLS, Census, Federal Reserve).
 - All housing data is publicly available and read-only. Ingest a source only if its terms allow redistribution, and record its licence and attribution in `docs/data-sources.md`. Every number stored carries its source, observation period and retrieval date.
 - Core query handlers are plain classes with a Zod contract. No `@nestjs/cqrs` and no bus: NestJS injects the handlers as ordinary providers.
 - Metrics differ in frequency (weekly to annual) and geography (metro or national). The schema records both; handlers never resample silently and always label the period.
@@ -30,7 +30,7 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm test`: run every package's tests. Those of `packages/db` need Docker running.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
 - `docker compose up -d`: start local Postgres with pgvector in the background (`docker compose down` stops it; add `--volumes` to wipe its data). Details in `docs/local-development.md`.
-- `pnpm db:migrate`: apply new migrations to the database in `DATABASE_URL` (by default the local one) and load the list of places. After a change to `packages/db/src/schema.ts`, run `pnpm --filter @metrolens/db db:generate --name <what_changes>` first and commit the SQL it writes.
+- `pnpm db:migrate`: apply new migrations to the database in `DATABASE_URL` (by default the local one) and load the places and metrics from core. After a change to `packages/db/src/schema.ts`, run `pnpm --filter @metrolens/db db:generate --name <what_changes>` first and commit the SQL it writes.
 - `pnpm dev`: run the API (http://localhost:3000) and the web app (http://localhost:5173) together, rebuilding and restarting on save. Optional settings go in `.env` at the repo root; see `.env.example`.
 - `pnpm build` then `pnpm --filter @metrolens/api start`: run the compiled API once, as the container does.
 - `docker build -f apps/api/Dockerfile -t metrolens-api .` then `docker run --rm -p 3000:3000 metrolens-api`: build and run the production API image (needs Docker running). CI builds and smoke-tests it on every PR.
@@ -47,7 +47,7 @@ CI runs `format:check`, `lint`, `build`, `typecheck` and `test`, in that order, 
 - Claude reviews pull requests in rounds (`docs/agent-review.md`). Answer each high or medium finding: fix it, or reply with the reason to decline. Never change the review loop to get a finding to go away.
 - Never skip, disable or weaken a test or lint rule to get green. That includes the size and complexity limits in `eslint.config.mjs`: split the function instead of raising a limit.
 - No secrets in the repo. Local secrets in `.env` (gitignored, with `.env.example` committed); prod secrets in Key Vault.
-- Record significant decisions as short ADRs in `docs/adr/` (context, decision, consequences). Planned: 001 clean core + NestJS adapters, 002 Azure Container Apps + Terraform, 003 pgvector over a vector DB, 004 MCP transport and auth, 005 eval strategy, 006 data model and geography, 007 inference provider.
+- Record significant decisions as short ADRs in `docs/adr/` (context, decision, consequences). Planned: 001 clean core + NestJS adapters, 002 Azure Container Apps + Terraform, 003 pgvector over a vector DB, 004 MCP transport and auth, 005 eval strategy, 007 inference provider. Written: [006 data model and geography](docs/adr/006-data-model-and-geography.md).
 - Accessibility (WCAG 2.2 AA) and Core Web Vitals budgets are requirements, not polish: LCP < 2.5 s, CLS < 0.1 and Total Blocking Time in Lighthouse CI; INP < 200 ms measured from real visits, since a lab run cannot measure it. Every chart has a data-table alternative.
 
 ## Limits for agents

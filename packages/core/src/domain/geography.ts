@@ -20,8 +20,8 @@ export interface Metro {
 }
 
 /**
- * A part of one of the largest metros. Some sources, such as FHFA house prices, publish figures
- * for the divisions and not for the metro as a whole.
+ * A part of one of the largest metros. Some sources publish figures for the
+ * divisions as well as for the metro as a whole.
  */
 export interface MetroDivision {
   readonly kind: 'division';
@@ -31,11 +31,6 @@ export interface MetroDivision {
   readonly states: readonly string[];
   /** The code of the metro this division is part of. */
   readonly metroCode: string;
-  /**
-   * Whether this is the division to show when a source has no figure for the metro as a whole.
-   * OMB names no main division. MetroLens picks the one named after the metro's first city.
-   */
-  readonly isPrincipal: boolean;
 }
 
 /** A place that a metric can have values for. */

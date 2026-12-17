@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { METRICS } from '../domain/metric.js';
 import { inputJsonSchema } from './contract.js';
 import { getMetricSeries } from './get-metric-series.js';
 
@@ -14,6 +15,13 @@ describe('get_metric_series', () => {
     for (const property of Object.values(schema.properties ?? {})) {
       expect(property).toHaveProperty('description');
     }
+  });
+
+  it.each(METRICS)('tells the model how to read $id', ({ id, unit, frequency }) => {
+    const entry = `"${id}": `;
+    const description = getMetricSeries.input.shape.metric.description ?? '';
+    const [, text = ''] = description.split(entry);
+    expect(text).toContain(`(unit: ${unit}; ${frequency}; not seasonally adjusted;`);
   });
 
   it.each(['us', '3806', '380600'])('refuses "%s", which is not a CBSA code', (geography) => {

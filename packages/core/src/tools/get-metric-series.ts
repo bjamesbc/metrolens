@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 import { FREQUENCIES } from '../domain/frequency.js';
+import { type Metric, METRICS } from '../domain/metric.js';
 import type { ToolContract } from './contract.js';
 
 const metric = z
-  .string()
-  .min(1)
-  .describe('Id of a metric in the MetroLens catalog, such as "unemployment_rate".');
+  .enum(METRICS.map((entry) => entry.id))
+  .describe(`The metric. ${METRICS.map(describeMetric).join(' ')}`);
 
 const geography = z
   .string()
@@ -49,7 +49,7 @@ const output = z.strictObject({
   metric,
   geography,
   transform: transform.describe('The transform applied to the values.'),
-  unit: z.string().describe('Unit of the values after the transform, such as "percent".'),
+  unit: z.string().describe('Unit of the values after the transform, such as "percent per year".'),
   frequency: z.enum(FREQUENCIES).describe('How often the source publishes this metric.'),
   source: z.strictObject({
     name: z.string().describe('The publisher to cite.'),
@@ -68,6 +68,13 @@ const output = z.strictObject({
     .describe('Oldest first. A period that the source did not publish is left out, never filled.'),
 });
 
+function describeMetric(entry: Metric): string {
+  const { id, name, unit, frequency, coverage, seasonallyAdjusted } = entry;
+  const places = coverage === 'nation' ? 'only for "US"' : 'for metros, not for "US"';
+  const adjustment = seasonallyAdjusted ? 'seasonally adjusted' : 'not seasonally adjusted';
+  return `"${id}": ${name} (unit: ${unit}; ${frequency}; ${adjustment}; ${places}).`;
+}
+
 /**
  * One metric for one place over time: the basis of every chart and trend question.
  *
@@ -78,7 +85,7 @@ export const getMetricSeries = {
   name: 'get_metric_series',
   title: 'Get a metric over time',
   description:
-    'Returns one housing or economic metric for one US metro area, or for the whole country, over time. Every value has its period, and the result names the source to cite. Use it for trends, for the latest value, and for the value at a past date. For the latest value, set "from" about two years back and read the last observation. Use the transform for growth rates; do not calculate them yourself. A period without a value, or without the year-earlier value that "yoy_percent" needs, is left out. An empty list means there is no data for the range, not a value of zero.',
+    'Returns one housing or economic metric for one US metro area, or for the whole country, over time. Every value has its period, and the result names the source to cite. Use it for trends, for the latest value, and for the value at a past date. For the latest value, set "from" about two years back and read the last observation. Use the transform for growth rates; do not calculate them yourself. If a metro metric is not seasonally adjusted, compare a period with the same period a year earlier: a change from the period just before it may only be the season. A period without a value, or without the year-earlier value that "yoy_percent" needs, is left out. An empty list means there is no data for the range, not a value of zero.',
   input,
   output,
 } satisfies ToolContract<z.output<typeof input>, z.output<typeof output>>;

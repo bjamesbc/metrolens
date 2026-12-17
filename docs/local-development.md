@@ -9,7 +9,7 @@ Requires Node 26, pnpm 10 and Docker Desktop (running).
 ```sh
 pnpm install
 docker compose up -d --wait   # Postgres with pgvector, in the background
-pnpm db:migrate               # creates the tables and loads the list of metros
+pnpm db:migrate               # creates the tables and loads the places and metrics
 pnpm dev                      # API on :3000 and web app on :5173, reloading on save
 ```
 

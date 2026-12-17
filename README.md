@@ -35,7 +35,7 @@ flowchart LR
   db["packages/db (Drizzle)"]
   pg[("Postgres + pgvector")]
   ingestion["apps/ingestion"]
-  sources["FHFA, BLS, Census, FRED"]
+  sources["FHFA, BLS, Census, Federal Reserve"]
   claude["Anthropic API"]
 
   web --> rest

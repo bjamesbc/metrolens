@@ -5,7 +5,7 @@
 ## What it is
 MetroLens is an AI analyst for US metro housing and migration data, covering every US metropolitan area (about 390 MSAs, keyed by Census CBSA code). Ask "Is Phoenix cooling faster than Tampa?" and an agent pulls the numbers through tools, searches source documents, draws a chart, and answers with citations plus a cost and latency footer. The same tools are exposed as an MCP server, so Claude Desktop or any MCP client can query the data directly.
 
-All housing data comes from publicly available sources (FHFA, BLS, Census, FRED) and is pulled by MetroLens's own ingestion job. Every stored number carries its source, the period it describes and the date it was retrieved. Each source's licence and required attribution is recorded in `docs/data-sources.md`; a source is only ingested if its terms allow redistribution. Related production site: [sunbeltpulse.com](https://sunbeltpulse.com).
+All housing data comes from publicly available sources (FHFA, BLS, Census, Federal Reserve) and is pulled by MetroLens's own ingestion job. Every stored number carries its source, the period it describes and the date it was retrieved. Each source's licence and required attribution is recorded in `docs/data-sources.md`; a source is only ingested if its terms allow redistribution. Related production site: [sunbeltpulse.com](https://sunbeltpulse.com).
 
 ## Goals
 - One framework-free TypeScript core, three thin adapters: REST, a tool-calling agent, and an MCP server.
@@ -16,19 +16,19 @@ All housing data comes from publicly available sources (FHFA, BLS, Census, FRED)
 ## Data coverage
 | Metric | Source | Coverage | Frequency | Planned for |
 |---|---|---|---|---|
-| House price index | FHFA HPI, all-transactions (bulk CSV) | all metros; the largest are reported by metropolitan division | quarterly | launch |
+| House price index | FHFA HPI, all-transactions (bulk files) | all metros, and the divisions of the 13 metros that have them | quarterly | launch |
 | Unemployment | BLS LAUS (bulk files) | all metros | monthly | launch |
-| 10-year Treasury yield | Federal Reserve H.15, via FRED | national | weekly | launch |
-| 30-year mortgage rate | Freddie Mac survey, via FRED (MORTGAGE30US) | national | weekly | when permission is granted |
+| 10-year Treasury yield | Federal Reserve H.15 | national | weekly | launch |
+| 30-year mortgage rate | Freddie Mac survey | national | weekly | when permission is granted |
 | Building permits | Census Building Permits Survey | all metros | monthly | after launch |
 | Net migration, population | Census Population Estimates | all metros | yearly | after launch |
 | Median gross rent | Census ACS 1-year | metros above 65k population; no standard 2020 estimates | yearly | after launch |
 
-The mortgage rate series is Freddie Mac's survey as republished by FRED, and Freddie Mac's terms restrict redistribution. Until written permission is granted, the national rate at launch is the 10-year Treasury yield, a US government series that mortgage rates track closely, and it is always labelled as a Treasury yield, not a mortgage rate.
+The mortgage rate is Freddie Mac's survey, and Freddie Mac's terms restrict redistribution. FRED republishes it, but [FRED's own terms](https://fred.stlouisfed.org/legal/) forbid storing its data in a database, so MetroLens downloads nothing from FRED. Until written permission is granted, the national rate at launch is the 10-year Treasury yield, a US government series that mortgage rates track closely, and it is always labelled as a Treasury yield, not a mortgage rate.
 
 **Geography.** Sources do not share one clean metro list, so MetroLens fixes its own:
 - Metros follow one pinned OMB delineation (the 2023 definitions), keyed by CBSA code. The launch sources already use these codes. A crosswalk from older codes is built with the first source whose historical files need one.
-- FHFA reports the largest metros by metropolitan division and publishes no figure for the metro as a whole. Divisions are stored as child geographies of their metro. A request for the metro returns its principal division by default, with a visible note, and the other divisions on request. MetroLens never computes a metro value the source did not publish.
+- Divisions of the largest metros are stored as child geographies of their metro. FHFA publishes house prices for both, in two files. A request for the metro returns the metro's own figure, and the divisions on request. MetroLens never computes a metro value the source did not publish.
 - Missing data is reported as missing, never filled in. FHFA leaves a quarter blank when a metro has too few transactions.
 
 Frequencies differ, so every observation stores its period and retrieval date, and the UI and agent always say which period a number belongs to.
@@ -80,7 +80,7 @@ Any MCP client ─HTTP──▶  /mcp (Streamable HTTP)─┘     with a Zod con
                             │                            │
                             ▼                            ▼
                      Anthropic API              packages/db: Drizzle ─▶ Postgres + pgvector
-                     (agent loop)               apps/ingestion (FHFA, BLS, Census, FRED) all MSAs
+                     (agent loop)               apps/ingestion (FHFA, BLS, Census, Fed) all MSAs
 ```
 **Layout:** `packages/core` (domain and application: Geography, Metric, Observation, query handlers, Zod tool contracts; no framework imports, enforced by lint) · `packages/db` (Drizzle schema, repositories, embeddings) · `packages/ui` (design system, Storybook) · `packages/evals` (runner) · `apps/api` (NestJS: REST, auth, agent endpoint, `/mcp`) · `apps/web` (React) · `apps/mcp-stdio` · `apps/ingestion`.
 
@@ -90,7 +90,7 @@ Any MCP client ─HTTP──▶  /mcp (Streamable HTTP)─┘     with a Zod con
 
 **Local MCP package:** `apps/mcp-stdio` runs the same core handlers, but a user's machine has no database. Its repository ports are implemented over HTTP against the public REST API instead of Postgres.
 
-**Data model:** metrics differ in frequency (weekly, monthly, quarterly, annual) and geography (metro or national), and the schema says so explicitly. A metric catalog records each metric's unit, frequency, geography level and source. Observations are keyed by metric, geography and period start, and store the value, source and retrieval date. National series are stored once, not per metro. Tool results always carry the frequency and a period label, and handlers never resample silently.
+**Data model:** metrics differ in frequency (weekly, monthly, quarterly, annual) and geography (metro or national), and the schema says so explicitly. A metric catalog records each metric's unit, frequency, geography level and source. Observations are keyed by metric, geography and period start, and store the value and retrieval date. National series are stored once, not per metro. [ADR-006](adr/006-data-model-and-geography.md) has the reasons. Tool results always carry the frequency and a period label, and handlers never resample silently.
 
 **Derived numbers:** the model does no arithmetic, so the agent has no code-execution tool. `compare_metros` returns computed changes (absolute, percent, year over year) and ranks; `get_metric_series` accepts a transform (level, year-over-year percent, indexed to start).
 
@@ -147,14 +147,14 @@ The housing data is public, but the app stores a small amount of personal data: 
 - `ListMetros`, `GetMetricSeries` and `CompareMetros` with tests.
 - Validated settings: each app reads its environment variables in one `config.ts`, checked with Zod at startup. Local defaults apply in development only; in production a missing setting stops the app with a clear message. A lint rule keeps `process.env` out of the rest of the code.
 - REST endpoints over the three handlers.
-- React shell with tokens, metro search and one chart.
+- React shell with tokens, metro search and one chart, showing the notices that the publishers require (`docs/data-sources.md`). The API and the MCP server carry the same notices.
 - One-time manual bootstrap (Terraform state storage, the deploy identity for GitHub OIDC), then Terraform for Container Apps, Container Registry, Static Web Apps and Key Vault, deploying from main. Live on the default Azure hostnames first; the custom domains `metrolens.sunbeltpulse.com` and `api.metrolens.sunbeltpulse.com` follow as a separate slice.
-- ADR-001 (clean core + NestJS adapters), ADR-002 (Azure Container Apps + Terraform), ADR-006 (data model and geography).
+- ADR-001 (clean core + NestJS adapters), ADR-002 (Azure Container Apps + Terraform), [ADR-006](adr/006-data-model-and-geography.md) (data model and geography).
 
 **2. The agent.**
 - Agent loop with tools, SSE streaming, structured answer parts, tool-use display.
 - `RankMetros` and `BuildChart`, with inline charts.
-- RAG over source documents (FHFA, BLS and FRED methodology pages, FOMC statements): chunking by heading, embeddings through an `EmbeddingPort`, pgvector storage, `SearchSources` with citations. The embedding model is chosen by measured retrieval quality.
+- RAG over source documents (FHFA, BLS and Federal Reserve methodology pages, FOMC statements): chunking by heading, embeddings through an `EmbeddingPort`, pgvector storage, `SearchSources` with citations. The embedding model is chosen by measured retrieval quality.
 - OpenTelemetry end to end, Sentry, token and cost logging; the global daily cap and kill switch.
 - Monitoring dashboard at `/ops`, first version: public cost per answer, speed and data freshness; private spend, runs and errors behind an admin password.
 - Ingestion as a scheduled job.

@@ -1,0 +1,247 @@
+{
+  "id": "d82cf0b7-42e9-4ee6-8671-aba568e5cd4a",
+  "prevId": "311b8b1f-0fc7-4552-8643-af190a92b03b",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.geographies": {
+      "name": "geographies",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "states": {
+          "name": "states",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metro_code": {
+          "name": "metro_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "geographies_metro_code_geographies_code_fk": {
+          "name": "geographies_metro_code_geographies_code_fk",
+          "tableFrom": "geographies",
+          "tableTo": "geographies",
+          "columnsFrom": [
+            "metro_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "geographies_kind": {
+          "name": "geographies_kind",
+          "value": "\"geographies\".\"kind\" in ('nation', 'metro', 'division')"
+        },
+        "geographies_code": {
+          "name": "geographies_code",
+          "value": "case when \"geographies\".\"kind\" = 'nation' then \"geographies\".\"code\" = 'US' else \"geographies\".\"code\" ~ '^[0-9]{5}$' end"
+        },
+        "geographies_only_the_nation_has_no_states": {
+          "name": "geographies_only_the_nation_has_no_states",
+          "value": "(\"geographies\".\"kind\" = 'nation') = (cardinality(\"geographies\".\"states\") = 0)"
+        },
+        "geographies_only_divisions_have_a_metro": {
+          "name": "geographies_only_divisions_have_a_metro",
+          "value": "(\"geographies\".\"kind\" = 'division') = (\"geographies\".\"metro_code\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.metrics": {
+      "name": "metrics",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frequency": {
+          "name": "frequency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "coverage": {
+          "name": "coverage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seasonally_adjusted": {
+          "name": "seasonally_adjusted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_name": {
+          "name": "source_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "metrics_frequency": {
+          "name": "metrics_frequency",
+          "value": "\"metrics\".\"frequency\" in ('weekly', 'monthly', 'quarterly', 'annual')"
+        },
+        "metrics_coverage": {
+          "name": "metrics_coverage",
+          "value": "\"metrics\".\"coverage\" in ('metro', 'nation')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.observations": {
+      "name": "observations",
+      "schema": "",
+      "columns": {
+        "metric_id": {
+          "name": "metric_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "geography_code": {
+          "name": "geography_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_start": {
+          "name": "period_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "retrieved_on": {
+          "name": "retrieved_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "observations_metric_id_metrics_id_fk": {
+          "name": "observations_metric_id_metrics_id_fk",
+          "tableFrom": "observations",
+          "tableTo": "metrics",
+          "columnsFrom": [
+            "metric_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "observations_geography_code_geographies_code_fk": {
+          "name": "observations_geography_code_geographies_code_fk",
+          "tableFrom": "observations",
+          "tableTo": "geographies",
+          "columnsFrom": [
+            "geography_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "observations_metric_id_geography_code_period_start_pk": {
+          "name": "observations_metric_id_geography_code_period_start_pk",
+          "columns": [
+            "metric_id",
+            "geography_code",
+            "period_start"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "observations_value_is_a_number": {
+          "name": "observations_value_is_a_number",
+          "value": "\"observations\".\"value\" not in ('NaN', 'Infinity', '-Infinity')"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

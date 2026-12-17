@@ -1,11 +1,21 @@
-import type { Geography } from '@metrolens/core';
+import type { Geography, Metric } from '@metrolens/core';
 import { sql } from 'drizzle-orm';
-import { type AnyPgColumn, boolean, check, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  type AnyPgColumn,
+  boolean,
+  check,
+  date,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+} from 'drizzle-orm/pg-core';
 
 /**
  * Every place a number can belong to: core's `Geography`, one row each. The three kinds share a
- * table so that an observation can point at any of them. The checks keep the kinds apart, because
- * a script that writes bad data does not go through core's types.
+ * table so that an observation can point at any of them. The checks refuse a row that does not fit
+ * its kind, because a script does not go through core's types. They cannot tell that the parent
+ * of a division is a metro. Core's tests cover that for the only list that is loaded.
  */
 export const geographies = pgTable(
   'geographies',
@@ -18,8 +28,6 @@ export const geographies = pgTable(
     states: text().array().notNull(),
     /** The metro that a division is part of. Empty for the other kinds. */
     metroCode: text('metro_code').references((): AnyPgColumn => geographies.code),
-    /** The division to show when a source has no figure for the whole metro. */
-    isPrincipal: boolean('is_principal').notNull(),
   },
   (table) => [
     check('geographies_kind', sql`${table.kind} in ('nation', 'metro', 'division')`),
@@ -35,12 +43,64 @@ export const geographies = pgTable(
       'geographies_only_divisions_have_a_metro',
       sql`(${table.kind} = 'division') = (${table.metroCode} is not null)`,
     ),
+  ],
+);
+
+/**
+ * Core's metric catalog, one row each. It is in the database so that an observation cannot belong
+ * to an unknown metric, and so that a query can show the unit next to the number.
+ */
+export const metrics = pgTable(
+  'metrics',
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    /** In full, such as "percent of the labor force". */
+    unit: text().notNull(),
+    frequency: text().$type<Metric['frequency']>().notNull(),
+    coverage: text().$type<Metric['coverage']>().notNull(),
+    seasonallyAdjusted: boolean('seasonally_adjusted').notNull(),
+    sourceName: text('source_name').notNull(),
+    sourceUrl: text('source_url').notNull(),
+  },
+  (table) => [
     check(
-      'geographies_only_divisions_are_principal',
-      sql`${table.kind} = 'division' or not ${table.isPrincipal}`,
+      'metrics_frequency',
+      sql`${table.frequency} in ('weekly', 'monthly', 'quarterly', 'annual')`,
     ),
-    uniqueIndex('geographies_one_principal_per_metro')
-      .on(table.metroCode)
-      .where(sql`${table.isPrincipal}`),
+    check('metrics_coverage', sql`${table.coverage} in ('metro', 'nation')`),
+  ],
+);
+
+/**
+ * One published number: a metric, for a place, in a period. A period without a number has no row.
+ * When a source revises a number, the new one replaces it.
+ */
+export const observations = pgTable(
+  'observations',
+  {
+    metricId: text('metric_id')
+      .notNull()
+      .references(() => metrics.id),
+    geographyCode: text('geography_code')
+      .notNull()
+      .references(() => geographies.code),
+    /**
+     * First day of the period: a Monday for a week, the 1st for a month, a quarter or a year. The
+     * metric's frequency says how long the period is.
+     */
+    periodStart: date('period_start').notNull(),
+    /** The published value, in the metric's unit. Trailing zeros are not kept: 3.60 is read as 3.6. */
+    value: numeric({ mode: 'number' }).notNull(),
+    /** The day MetroLens downloaded this number from the source. */
+    retrievedOn: date('retrieved_on').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.metricId, table.geographyCode, table.periodStart] }),
+    // Postgres accepts "NaN" and "Infinity" as numbers. Neither is a published value.
+    check(
+      'observations_value_is_a_number',
+      sql`${table.value} not in ('NaN', 'Infinity', '-Infinity')`,
+    ),
   ],
 );

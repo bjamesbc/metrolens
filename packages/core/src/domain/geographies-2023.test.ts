@@ -40,17 +40,6 @@ describe('the July 2023 list of places', () => {
     const metro = metrosByCode.get(division.metroCode);
     expect(metro?.states).toEqual(expect.arrayContaining([...division.states]));
   });
-
-  it('gives each split metro one principal division, named after its first city', () => {
-    const firstCity = (name: string | undefined) => name?.split(/[-,]/)[0];
-    const principals = divisions.filter((division) => division.isPrincipal);
-
-    expect(new Set(principals.map((division) => division.metroCode)).size).toBe(13);
-    expect(principals).toHaveLength(13);
-    for (const { name, metroCode } of principals) {
-      expect(firstCity(name)).toBe(firstCity(metrosByCode.get(metroCode)?.name));
-    }
-  });
 });
 
 describe('Sun Belt 12', () => {

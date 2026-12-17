@@ -28,4 +28,4 @@ Every MetroLens tool is defined once, as a contract in `packages/core/src/tools/
 - **No live call to Claude.** The definition matches the SDK's types. That a model uses it well is for the same evals to show.
 - **Cost of dates.** Zod describes each date with a 200-character pattern, about a quarter of this tool's schema for its two dates. It is sent with every request, so it is worth measuring once the agent records token counts.
 - **MCP SDK version.** The spike uses version 2, which accepts Zod schemas directly. It is a development dependency until ADR-004 makes the choice.
-- **Metric ids.** The contract accepts any text as a metric id, because the metric catalog does not exist yet. How a model learns the valid ids is decided with the catalog, and so is the answer to an unknown id or to a metric that does not exist for the place.
+- **A metric that does not exist for the place.** The contract lists the valid metric ids, each with its unit, frequency and coverage, from the catalog in core. A call can still ask for a Treasury yield in Phoenix. The query handler decides what to answer.
