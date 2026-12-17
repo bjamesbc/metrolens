@@ -31,6 +31,7 @@ Run from the repo root. Use pnpm only; never `npm install`.
 - `pnpm --filter @metrolens/core test`: run one package's script; `pnpm --filter @metrolens/core exec vitest` for watch mode.
 - `docker compose up -d`: start local Postgres with pgvector in the background (`docker compose down` stops it; add `--volumes` to wipe its data). Details in `docs/local-development.md`.
 - `pnpm db:migrate`: apply new migrations to the database in `DATABASE_URL` (by default the local one) and load the places and metrics from core. After a change to `packages/db/src/schema.ts`, run `pnpm --filter @metrolens/db db:generate --name <what_changes>` first and commit the SQL it writes.
+- `pnpm ingest house-prices`: download FHFA's house prices and replace the stored ones, in the database in `DATABASE_URL`. `docs/ingestion.md` describes the pipeline, and what is shared and custom for each source. Read it before adding or changing an import.
 - `pnpm dev`: run the API (http://localhost:3000) and the web app (http://localhost:5173) together, rebuilding and restarting on save. Optional settings go in `.env` at the repo root; see `.env.example`.
 - `pnpm build` then `pnpm --filter @metrolens/api start`: run the compiled API once, as the container does.
 - `docker build -f apps/api/Dockerfile -t metrolens-api .` then `docker run --rm -p 3000:3000 metrolens-api`: build and run the production API image (needs Docker running). CI builds and smoke-tests it on every PR.

@@ -1,42 +1,25 @@
 // Runs against a real Postgres in Docker, because the rules under test live in the database.
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-
 import { GEOGRAPHIES, METRICS } from '@metrolens/core';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { eq } from 'drizzle-orm';
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
-import pg from 'pg';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { migrateDatabase } from './migrate.js';
 import { geographies, metrics, observations } from './schema.js';
+import { startTestDatabase, type TestDatabase } from './testing/test-database.js';
 
 // Undefined when the setup failed, for example because Docker is not running.
-let container: StartedPostgreSqlContainer | undefined;
-let client: pg.Client | undefined;
+let testDatabase: TestDatabase | undefined;
 let db: NodePgDatabase;
 
 beforeAll(async () => {
-  container = await new PostgreSqlContainer(await composePostgresImage()).start();
-  client = new pg.Client({ connectionString: container.getConnectionUri() });
-  await client.connect();
-  db = drizzle(client);
-  await migrateDatabase(db);
+  testDatabase = await startTestDatabase();
+  db = testDatabase.db;
 });
 
 afterAll(async () => {
-  await client?.end();
-  await container?.stop();
+  await testDatabase?.stop();
 });
-
-/** The image that development uses, so that tests never run on another version of Postgres. */
-async function composePostgresImage(): Promise<string> {
-  const compose = await readFile(resolve(import.meta.dirname, '../../../compose.yaml'), 'utf8');
-  const image = /image: (pgvector\/\S+)/.exec(compose)?.[1];
-  if (image === undefined) throw new Error('compose.yaml names no pgvector image.');
-  return image;
-}
 
 const byCode = (a: { code: string }, b: { code: string }) => (a.code < b.code ? -1 : 1);
 
