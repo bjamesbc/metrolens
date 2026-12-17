@@ -20,6 +20,7 @@ describe('isPeriodStart', () => {
     ['annual', '2026-04-01'],
     ['monthly', '2026-13-01'],
     ['monthly', '2026-04-31'],
+    ['monthly', '2026-04'],
   ] as const)('refuses another day for a %s period: %s', (frequency, date) => {
     expect(isPeriodStart(frequency, date)).toBe(false);
   });

@@ -63,7 +63,7 @@ function readWeek(element: string): Observation[] {
 function mondayBefore(friday: string): string {
   const day = new Date(`${friday}T00:00:00Z`);
   // JavaScript reads April 31 as May 1, so a date exists only if it comes back unchanged.
-  if (day.getUTCDay() !== 5 || !day.toISOString().startsWith(friday)) {
+  if (day.getUTCDay() !== 5 || day.toISOString().slice(0, 10) !== friday) {
     throw new Error(`The week of ${friday} does not end on a Friday.`);
   }
   day.setUTCDate(day.getUTCDate() - 4);

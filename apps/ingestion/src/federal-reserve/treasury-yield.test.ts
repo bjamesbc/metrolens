@@ -53,7 +53,7 @@ describe('reading the Treasury yield', () => {
     await expect(readWeeks(element)).rejects.toThrow(`Cannot read this week: ${element}`);
   });
 
-  it.each(['2026-12-09', '2026-04-31', 'December 11'])(
+  it.each(['2026-12-09', '2026-04-31', '2026-05', 'December 11'])(
     'refuses a week that ends on %s',
     async (date) => {
       await expect(readWeeks(week(date, '4.95'))).rejects.toThrow('does not end on a Friday');
