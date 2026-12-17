@@ -1,0 +1,93 @@
+{
+  "id": "311b8b1f-0fc7-4552-8643-af190a92b03b",
+  "prevId": "99cf7317-2731-4287-971b-8dab18d2262b",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.geographies": {
+      "name": "geographies",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "states": {
+          "name": "states",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metro_code": {
+          "name": "metro_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "geographies_metro_code_geographies_code_fk": {
+          "name": "geographies_metro_code_geographies_code_fk",
+          "tableFrom": "geographies",
+          "tableTo": "geographies",
+          "columnsFrom": [
+            "metro_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "geographies_kind": {
+          "name": "geographies_kind",
+          "value": "\"geographies\".\"kind\" in ('nation', 'metro', 'division')"
+        },
+        "geographies_code": {
+          "name": "geographies_code",
+          "value": "case when \"geographies\".\"kind\" = 'nation' then \"geographies\".\"code\" = 'US' else \"geographies\".\"code\" ~ '^[0-9]{5}$' end"
+        },
+        "geographies_only_the_nation_has_no_states": {
+          "name": "geographies_only_the_nation_has_no_states",
+          "value": "(\"geographies\".\"kind\" = 'nation') = (cardinality(\"geographies\".\"states\") = 0)"
+        },
+        "geographies_only_divisions_have_a_metro": {
+          "name": "geographies_only_divisions_have_a_metro",
+          "value": "(\"geographies\".\"kind\" = 'division') = (\"geographies\".\"metro_code\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

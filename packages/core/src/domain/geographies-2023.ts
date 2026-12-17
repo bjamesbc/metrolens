@@ -492,7 +492,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Anaheim-Santa Ana-Irvine, CA',
     states: ['CA'],
     metroCode: '31080',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -500,7 +499,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Arlington-Alexandria-Reston, VA-WV',
     states: ['VA', 'WV'],
     metroCode: '47900',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -508,7 +506,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Atlanta-Sandy Springs-Roswell, GA',
     states: ['GA'],
     metroCode: '12060',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -516,7 +513,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Boston, MA',
     states: ['MA'],
     metroCode: '14460',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -524,7 +520,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Cambridge-Newton-Framingham, MA',
     states: ['MA'],
     metroCode: '14460',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -532,7 +527,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Camden, NJ',
     states: ['NJ'],
     metroCode: '37980',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -540,7 +534,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Chicago-Naperville-Schaumburg, IL',
     states: ['IL'],
     metroCode: '16980',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -548,7 +541,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Dallas-Plano-Irving, TX',
     states: ['TX'],
     metroCode: '19100',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -556,7 +548,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Detroit-Dearborn-Livonia, MI',
     states: ['MI'],
     metroCode: '19820',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -564,7 +555,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Elgin, IL',
     states: ['IL'],
     metroCode: '16980',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -572,7 +562,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Everett, WA',
     states: ['WA'],
     metroCode: '42660',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -580,7 +569,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Fort Lauderdale-Pompano Beach-Sunrise, FL',
     states: ['FL'],
     metroCode: '33100',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -588,7 +576,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Fort Worth-Arlington-Grapevine, TX',
     states: ['TX'],
     metroCode: '19100',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -596,7 +583,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Frederick-Gaithersburg-Bethesda, MD',
     states: ['MD'],
     metroCode: '47900',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -604,7 +590,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Lake County, IL',
     states: ['IL'],
     metroCode: '16980',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -612,7 +597,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Lake County-Porter County-Jasper County, IN',
     states: ['IN'],
     metroCode: '16980',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -620,7 +604,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Lakewood-New Brunswick, NJ',
     states: ['NJ'],
     metroCode: '35620',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -628,7 +611,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Los Angeles-Long Beach-Glendale, CA',
     states: ['CA'],
     metroCode: '31080',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -636,7 +618,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Marietta, GA',
     states: ['GA'],
     metroCode: '12060',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -644,7 +625,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Miami-Miami Beach-Kendall, FL',
     states: ['FL'],
     metroCode: '33100',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -652,7 +632,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Montgomery County-Bucks County-Chester County, PA',
     states: ['PA'],
     metroCode: '37980',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -660,7 +639,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Nassau County-Suffolk County, NY',
     states: ['NY'],
     metroCode: '35620',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -668,7 +646,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Newark, NJ',
     states: ['NJ'],
     metroCode: '35620',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -676,7 +653,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'New York-Jersey City-White Plains, NY-NJ',
     states: ['NY', 'NJ'],
     metroCode: '35620',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -684,7 +660,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Oakland-Fremont-Berkeley, CA',
     states: ['CA'],
     metroCode: '41860',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -692,7 +667,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Philadelphia, PA',
     states: ['PA'],
     metroCode: '37980',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -700,7 +674,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Rockingham County-Strafford County, NH',
     states: ['NH'],
     metroCode: '14460',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -708,7 +681,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'St. Petersburg-Clearwater-Largo, FL',
     states: ['FL'],
     metroCode: '45300',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -716,7 +688,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'San Francisco-San Mateo-Redwood City, CA',
     states: ['CA'],
     metroCode: '41860',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -724,7 +695,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'San Rafael, CA',
     states: ['CA'],
     metroCode: '41860',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -732,7 +702,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Seattle-Bellevue-Kent, WA',
     states: ['WA'],
     metroCode: '42660',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -740,7 +709,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Tacoma-Lakewood, WA',
     states: ['WA'],
     metroCode: '42660',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -748,7 +716,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Tampa, FL',
     states: ['FL'],
     metroCode: '45300',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -756,7 +723,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Warren-Troy-Farmington Hills, MI',
     states: ['MI'],
     metroCode: '19820',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -764,7 +730,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Washington, DC-MD',
     states: ['DC', 'MD'],
     metroCode: '47900',
-    isPrincipal: true,
   },
   {
     kind: 'division',
@@ -772,7 +737,6 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'West Palm Beach-Boca Raton-Delray Beach, FL',
     states: ['FL'],
     metroCode: '33100',
-    isPrincipal: false,
   },
   {
     kind: 'division',
@@ -780,6 +744,5 @@ export const GEOGRAPHIES: readonly Geography[] = [
     name: 'Wilmington, DE-MD-NJ',
     states: ['DE', 'MD', 'NJ'],
     metroCode: '37980',
-    isPrincipal: false,
   },
 ];

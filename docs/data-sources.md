@@ -1,6 +1,28 @@
 # Data sources
 
-Where each piece of MetroLens data comes from, and the terms it is used under. A source is added here in the pull request that first uses it.
+Where each piece of MetroLens data comes from, and the terms it is used under. The publishers' policies come first. The details of each file are added in the pull request that first uses it.
+
+## Publishers' policies
+
+What each publisher allows, with the page that says so. Read on 2026-12-16. This is our reading, not legal advice: open the page again before adding a source or using one in a new way.
+
+### Sources we use or plan to use
+
+| Publisher | What the policy says | What MetroLens must do | Policy |
+|---|---|---|---|
+| Federal Housing Finance Agency (FHFA) | Its materials are in the public domain and may be copied and distributed. Some content on its site belongs to others. | Show this notice prominently in every service that uses the data (web app, API and MCP server): "This product uses FHFA data but is neither endorsed nor certified by FHFA." Cite "Source: FHFA HPI®". Do not use its seal. | [Website policy, sections 10 and 11](https://www.fhfa.gov/about/fhfa-policies/website-privacy-policy), [index FAQ](https://www.fhfa.gov/faqs/hpi) |
+| Bureau of Labor Statistics (BLS) | Its material is in the public domain and free to use, except for copyrighted photographs and illustrations. | Cite the Bureau of Labor Statistics. Do not use its emblem. | [Linking and copyright](https://www.bls.gov/bls/linksite.htm) |
+| BLS, automated downloads | It may block a program that does not say how to contact its owner, or that downloads too much. | Identify the downloader as MetroLens, with a link to this repository. Download only the files we need. | [Privacy and security](https://www.bls.gov/bls/pss.htm) |
+| BLS, public API (only if we use it instead of the files) | Access can be limited or blocked. | Also show the access date and: "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov." | [API terms](https://www.bls.gov/developers/termsOfService.htm) |
+| Federal Reserve Board | Information on its website is in the public domain, unless marked otherwise. | Cite the Board. Do not use its seal. | [Disclaimer](https://www.federalreserve.gov/disclaimer.htm) |
+| Census Bureau, data API (after launch) | Access can be limited or blocked. Changed content may not be presented as the Bureau's. | Show: "This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau." | [API terms](https://www.census.gov/data/developers/about/terms-of-service.html) |
+
+### Sources we do not use
+
+| Publisher | Why not | Policy |
+|---|---|---|
+| FRED (Federal Reserve Bank of St. Louis) | Its terms forbid storing its content or putting it in a database. MetroLens downloads each series from its original publisher instead. | [Legal notices](https://fred.stlouisfed.org/legal/) |
+| Freddie Mac mortgage rates | Its general terms forbid automated downloads and redistributing data without written permission. The rates page itself allows use with attribution, so it is unclear which applies. We wait for written permission. | [Terms](https://www.freddiemac.com/terms), [rates page](https://www.freddiemac.com/pmms), [permission form](https://www.freddiemac.com/terms/content-use) |
 
 ## Metro areas and divisions
 
@@ -16,6 +38,6 @@ Where each piece of MetroLens data comes from, and the terms it is used under. A
 
 - **Kept:** the code, name and states of the 393 metropolitan areas and 37 metropolitan divisions.
 - **Left out:** micropolitan areas, combined statistical areas and counties.
-- **Added by MetroLens:** the `US` entry for national series, and the principal division of each split metro, which is the one named after the metro's first city.
+- **Added by MetroLens:** the `US` entry for national series.
 
 The file was converted once, because the delineation is pinned.
