@@ -10,8 +10,11 @@ import { geographies, metrics, observations } from './schema.js';
 
 const MIGRATIONS = resolve(import.meta.dirname, '../migrations');
 
-/** The columns of a metric that say what its numbers mean. The others only name or cite it. */
-const MEANING = ['unit', 'frequency', 'coverage', 'seasonallyAdjusted'] as const;
+/**
+ * The columns of a metric that say what its numbers mean and who published them. The name and the
+ * link may change: a page can move.
+ */
+const MEANING = ['unit', 'frequency', 'coverage', 'seasonallyAdjusted', 'sourceName'] as const;
 
 /**
  * Brings a database up to date: applies the migrations it does not have yet, then loads the places
@@ -20,7 +23,8 @@ const MEANING = ['unit', 'frequency', 'coverage', 'seasonallyAdjusted'] as const
  *
  * Safe to run again. It never deletes a place or a metric, since stored numbers may belong to it.
  *
- * @throws Error if core changed what the stored numbers of a metric mean, such as their unit.
+ * @throws Error if core changed what the stored numbers of a metric mean, such as their unit,
+ * or who published them.
  */
 export async function migrateDatabase(db: NodePgDatabase): Promise<void> {
   await migrate(db, { migrationsFolder: MIGRATIONS });
@@ -36,8 +40,8 @@ export async function migrateDatabase(db: NodePgDatabase): Promise<void> {
 }
 
 /**
- * The catalog replaces the stored metric, so a new unit there would silently relabel numbers that
- * were published in the old one.
+ * The catalog replaces the stored metric, so a new unit or publisher there would silently relabel
+ * the numbers that are already stored.
  */
 async function refuseNewMeaningForStoredNumbers(db: NodePgDatabase): Promise<void> {
   const metricsWithNumbers = await db
@@ -48,7 +52,8 @@ async function refuseNewMeaningForStoredNumbers(db: NodePgDatabase): Promise<voi
   for (const stored of metricsWithNumbers) {
     const current = METRICS.find(({ id }) => id === stored.id);
     if (current === undefined) continue;
-    const changed = MEANING.filter((column) => current[column] !== stored[column]);
+    const incoming = toMetricRow(current);
+    const changed = MEANING.filter((column) => incoming[column] !== stored[column]);
     if (changed.length > 0) {
       throw new Error(
         `"${stored.id}" has stored numbers, so its ${changed.join(', ')} cannot change. Add a metric with a new id instead.`,

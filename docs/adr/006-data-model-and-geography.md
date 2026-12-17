@@ -30,9 +30,9 @@ An answer is only useful if it says what the number measures, for which place an
 - Harder: the table cannot tell whether a value fits its unit. Each importer must check it with what its source offers, and refuse the file if the check fails:
   - Federal Reserve: the unit stated in the file, `Percent:_Per_Year`.
   - FHFA: the metro file states no unit, so every area with a value for 1995 Q1 must have 100 there.
-  - BLS: the measure code in the series id, where `03` is the unemployment rate.
+  - BLS: the series id, which must start with `LAU` (not seasonally adjusted) and end with the measure code `03` (unemployment rate).
 - Harder: a comparison across metrics has to respect different frequencies and units. Query handlers do that, and label every period.
-- Harder: a metric that has numbers cannot get another unit, frequency, coverage or seasonal adjustment. `pnpm db:migrate` refuses it, because the stored numbers would be relabelled. Such a change is a new metric.
+- Harder: a metric that has numbers cannot get another unit, frequency, coverage, seasonal adjustment or publisher. `pnpm db:migrate` refuses it, because the stored numbers would be relabelled. Such a change is a new metric.
 - Given up: we cannot show what a number was before a revision.
 - Look again if a question needs earlier versions of a number, or when the 2023 delineation is replaced.
 

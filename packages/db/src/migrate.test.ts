@@ -93,6 +93,7 @@ describe('migrating again', () => {
     ['frequency', { frequency: 'annual' }],
     ['coverage', { coverage: 'nation' }],
     ['seasonallyAdjusted', { seasonallyAdjusted: true }],
+    ['sourceName', { sourceName: 'Another publisher' }],
   ] as const)('refuses to change the %s of stored numbers', async (column, change) => {
     await db.update(metrics).set(change).where(eq(metrics.id, observation.metricId));
     await db.insert(observations).values(observation);
@@ -102,8 +103,11 @@ describe('migrating again', () => {
     );
   });
 
-  it('corrects the name of a metric that has stored numbers', async () => {
-    await db.update(metrics).set({ name: 'Wrong' }).where(eq(metrics.id, observation.metricId));
+  it('corrects the name and the link of a metric that has stored numbers', async () => {
+    await db
+      .update(metrics)
+      .set({ name: 'Wrong', sourceUrl: 'https://example.com' })
+      .where(eq(metrics.id, observation.metricId));
     await db.insert(observations).values(observation);
 
     await migrateDatabase(db);
