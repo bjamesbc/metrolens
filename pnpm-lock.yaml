@@ -108,6 +108,9 @@ importers:
       '@metrolens/db':
         specifier: workspace:*
         version: link:../../packages/db
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       read-excel-file:
         specifier: ^9.3.25
         version: 9.3.25

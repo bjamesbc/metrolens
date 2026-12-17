@@ -14,6 +14,7 @@
   "dependencies": {
     "@metrolens/core": "workspace:*",
     "@metrolens/db": "workspace:*",
+    "fflate": "^0.8.4",
     "read-excel-file": "^9.3.25"
   },
   "devDependencies": {

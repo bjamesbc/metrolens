@@ -55,3 +55,17 @@ The file was converted once, because the delineation is pinned.
 | Stored in | The `observations` table, as `house_price_index` |
 
 [ingestion.md](ingestion.md#house-prices-fhfa) describes what we read from each file and what we leave out.
+
+## 10-year Treasury yield
+
+| | |
+|---|---|
+| Publisher | Board of Governors of the Federal Reserve System |
+| Data | H.15 Selected Interest Rates, series `RIFLGFCY10_N.WF`: 10-year Treasury constant maturity yield, weekly average of business days. Percent per year |
+| File | [FRB_h15_xml.zip](https://www.federalreserve.gov/releases/h15/data/FRB_h15_xml.zip), linked from the [H.15 page](https://www.federalreserve.gov/releases/h15/) |
+| Retrieved | At each import. Every stored number has the date |
+| Licence | Public domain. See [the Board's policy](#sources-we-use-or-plan-to-use) |
+| Attribution | "Source: Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates" |
+| Stored in | The `observations` table, as `treasury_yield_10y` |
+
+[ingestion.md](ingestion.md#10-year-treasury-yield-federal-reserve) describes how we read the file.
