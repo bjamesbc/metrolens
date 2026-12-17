@@ -5,8 +5,17 @@ import { treasuryYield } from './treasury-yield.js';
 
 const PERCENT = 'UNIT="Percent:_Per_Year" UNIT_MULT="1"';
 
+/** The form of the real file, where a description comes before the weeks. */
 const series = (name: string, unit: string, ...weeks: string[]) =>
-  `<kf:Series FREQ="21" SERIES_NAME="${name}" ${unit}>\n${weeks.join('\n')}\n</kf:Series>\n`;
+  `<kf:Series CURRENCY="NA" FREQ="21" INSTRUMENT="TCMNOM" MATURITY="Y10" SERIES_NAME="${name}" ${unit}>
+    <frb:Annotations>
+      <common:Annotation>
+        <common:AnnotationType>Short Description</common:AnnotationType>
+        <common:AnnotationText>10-year, once in ${PERCENT}</common:AnnotationText>
+      </common:Annotation>
+    </frb:Annotations>
+    ${weeks.join('\n')}
+  </kf:Series>`;
 
 const week = (friday: string, value: string, status = 'A') =>
   `<frb:Obs OBS_STATUS="${status}" OBS_VALUE="${value}" TIME_PERIOD="${friday}" />`;
@@ -44,9 +53,12 @@ describe('reading the Treasury yield', () => {
     await expect(readWeeks(element)).rejects.toThrow(`Cannot read this week: ${element}`);
   });
 
-  it.each(['2026-12-09', 'December 11'])('refuses a week that ends on %s', async (date) => {
-    await expect(readWeeks(week(date, '4.95'))).rejects.toThrow('does not end on a Friday');
-  });
+  it.each(['2026-12-09', '2026-04-31', 'December 11'])(
+    'refuses a week that ends on %s',
+    async (date) => {
+      await expect(readWeeks(week(date, '4.95'))).rejects.toThrow('does not end on a Friday');
+    },
+  );
 
   it.each(['UNIT="Percent" UNIT_MULT="1"', 'UNIT="Percent:_Per_Year" UNIT_MULT="100"'])(
     'refuses the unit %s',
@@ -55,6 +67,16 @@ describe('reading the Treasury yield', () => {
       await expect(read(release)).rejects.toThrow('does not state');
     },
   );
+
+  it('refuses a week that is written in another layout', async () => {
+    const element = week('2026-12-11', '4.95').replaceAll(' ', '\n');
+    await expect(readWeeks(element)).rejects.toThrow('Cannot read this week');
+  });
+
+  it('refuses a file that is cut off inside the series', async () => {
+    const release = series('RIFLGFCY10_N.WF', PERCENT, week('2026-12-11', '4.95'));
+    await expect(read(release.replace('</kf:Series>', ''))).rejects.toThrow('is cut off');
+  });
 
   it('refuses a release without the series or the data file', async () => {
     await expect(read(series('RIFLGFCY10_N.B', PERCENT))).rejects.toThrow('has no series');
