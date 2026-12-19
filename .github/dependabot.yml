@@ -16,6 +16,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # The Node major version lives in .nvmrc, the API Dockerfile and @types/node,
+    # which must move together. Upgrade it by hand, in one pull request.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: chore(deps)
     open-pull-requests-limit: 5
@@ -28,6 +33,10 @@ updates:
       day: monday
     cooldown:
       default-days: 7
+    # Node majors are upgraded by hand; see the npm section above.
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: chore(docker)
 

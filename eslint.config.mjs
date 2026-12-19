@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 /**
  * packages/core is the framework-free centre of the system. Everything listed
  * here belongs in an adapter (apps/*, packages/db), which implements a port
- * that core defines. See CLAUDE.md, "Architecture rules".
+ * that core defines. See AGENTS.md, "Architecture rules".
  */
 const CORE_FORBIDDEN_IMPORTS = [
   { group: ['@nestjs/*'], message: 'NestJS belongs in apps/api.' },
@@ -25,9 +25,34 @@ const CORE_FORBIDDEN_IMPORTS = [
 ];
 
 export default defineConfig(
-  globalIgnores(['**/dist/**', '**/node_modules/**', '**/.turbo/**', '**/coverage/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/node_modules/**',
+    '**/.turbo/**',
+    '**/coverage/**',
+    // Other checkouts of this repository, each linted on its own branch.
+    '.claude/worktrees/**',
+  ]),
 
   js.configs.recommended,
+
+  {
+    // Keeps each function small enough to understand and test on its own. The limits sit just
+    // above what the code needs, so reaching one means "split this function", not "raise it".
+    rules: {
+      // Independent paths through a function, which is also how many cases its tests must cover.
+      complexity: ['error', 8],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
+    },
+  },
+
+  {
+    // A describe block is one function that holds many tests, so its length says nothing.
+    files: ['**/*.test.{js,ts,tsx}'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
 
   {
     files: ['**/*.ts', '**/*.tsx'],

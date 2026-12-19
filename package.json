@@ -5,26 +5,28 @@
   "license": "MIT",
   "packageManager": "pnpm@10.33.2",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "eslint .",
+    "db:migrate": "turbo run build --filter=@metrolens/db --output-logs=errors-only && pnpm --filter @metrolens/db db:migrate",
+    "ingest": "turbo run build --filter=@metrolens/ingestion --output-logs=errors-only && pnpm --filter @metrolens/ingestion ingest",
+    "lint": "turbo run build --filter=\"./packages/*\" --output-logs=errors-only && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "prettier": "^3.10.1",
-    "turbo": "^2.11.13",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "name": "@metrolens/ingestion",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Downloads public data from its publishers and stores it in Postgres",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "ingest": "node --enable-source-maps --env-file-if-exists=../../.env dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@metrolens/core": "workspace:*",
+    "@metrolens/db": "workspace:*",
+    "fflate": "^0.8.4",
+    "read-excel-file": "^9.3.25",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -7,6 +7,9 @@
 !.env.example
 .claude/settings.local.json
 
+# Agent worktrees: separate checkouts of this repository
+.claude/worktrees/
+
 # Dependencies and builds
 node_modules/
 dist/
@@ -26,6 +29,7 @@ test-results/
 *.tfstate.*
 *.tfplan
 *.tfvars
+*.tfvars.json
 !*.tfvars.example
 
 # OS/editor

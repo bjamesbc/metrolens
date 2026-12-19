@@ -1,0 +1,80 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "findings",
+    "confirmations",
+    "checked",
+    "not_checked",
+    "incomplete_reason"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One or two short paragraphs in markdown: the main risk, or that there is none, and what the findings have in common. Do not list the findings; the script adds them."
+    },
+    "findings": {
+      "type": "array",
+      "description": "New problems in this pull request. Leave out earlier findings; they go in confirmations.",
+      "items": {
+        "type": "object",
+        "required": ["severity", "path", "line", "title", "evidence", "suggestion"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "path": {
+            "type": "string",
+            "description": "File path from the repository root, such as packages/core/src/index.ts."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number in the pull request version of the file, on an added or unchanged line of the diff where possible."
+          },
+          "title": { "type": "string", "description": "The problem in one sentence." },
+          "evidence": {
+            "type": "string",
+            "description": "Markdown: the code that proves the problem, and the concrete case in which it goes wrong."
+          },
+          "suggestion": { "type": "string", "description": "Markdown: the fix you would make." }
+        }
+      }
+    },
+    "confirmations": {
+      "type": "array",
+      "description": "One entry for every finding in open_findings in the context file. Empty in round 1.",
+      "items": {
+        "type": "object",
+        "required": ["id", "result", "evidence"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The finding id from the context file, such as r1-2."
+          },
+          "result": {
+            "type": "string",
+            "enum": ["fixed", "not_fixed", "withdrawn"],
+            "description": "withdrawn: the finding was wrong, or the author gave a good reason to decline it."
+          },
+          "evidence": {
+            "type": "string",
+            "description": "What you looked at and what it showed, in one or two sentences."
+          }
+        }
+      }
+    },
+    "checked": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "What you checked and the result, one sentence each, including the CI result."
+    },
+    "not_checked": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "What this review could not cover, one sentence each."
+    },
+    "incomplete_reason": {
+      "type": "string",
+      "description": "Why the review could not be completed, such as a question only the owner can answer. Empty when it is complete."
+    }
+  }
+}

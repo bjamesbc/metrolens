@@ -26,7 +26,7 @@ jobs:
       # Reads the pnpm version from "packageManager" in package.json.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -38,6 +38,20 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm typecheck
+
+      # The database tests start containers from public images on Docker Hub. Docker Hub
+      # has refused these downloads with "incorrect username or password", although this
+      # workflow never logs in. Public images need no login, so drop any that the runner
+      # has. Downloading Postgres here also allows a retry, which the tests do not have.
+      - name: Download the test database
+        run: |
+          docker logout
+          for attempt in 1 2 3; do
+            docker compose pull --quiet postgres && exit 0
+            sleep 10
+          done
+          exit 1
+
       - run: pnpm test
 
       # Catches a broken compose.yaml before someone hits it locally.
