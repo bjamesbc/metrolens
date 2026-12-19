@@ -15,7 +15,7 @@ pnpm dev                      # API on :3000 and web app on :5173, reloading on 
 
 Open http://localhost:5173. To stop: `Ctrl+C` for the apps, `docker compose down` for the database.
 
-To load real data, run `pnpm ingest house-prices` and `pnpm ingest treasury-yield`. [ingestion.md](ingestion.md) explains what they do.
+To load real data, run `pnpm ingest house-prices` and `pnpm ingest treasury-yield`. `pnpm ingest unemployment-rate` needs a free key first. [ingestion.md](ingestion.md) explains all three.
 
 Run `pnpm db:migrate` again whenever a pull has added a migration. Running it when nothing changed is harmless.
 
@@ -90,7 +90,7 @@ One image runs everywhere; only the configuration differs.
 | CI | Nothing: the defaults are enough to build and smoke-test |
 | Azure | Environment variables set on the Container App, with secrets held in Key Vault |
 
-- `.env.example` is committed and lists every setting with a safe local value.
+- `.env.example` is committed and lists every setting with a safe local value. `BLS_API_KEY` is empty there, because each person needs their own.
 - `.env` is your own copy and is gitignored.
 - The image contains no settings beyond defaults and no secrets.
 - Only the dev script, `pnpm db:migrate` and `pnpm ingest` load `.env`. The compiled API and the container read real environment variables and nothing else, so a stray file cannot change production behaviour.

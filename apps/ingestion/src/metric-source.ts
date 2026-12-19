@@ -1,7 +1,7 @@
 import type { MetricId, Observation } from '@metrolens/core';
 
-/** Gives the content of the file at a web address. */
-export type Download = (url: string) => Promise<Buffer>;
+/** Gives what a web address answers: a file, or the answer of an API to the question in `body`. */
+export type Download = (url: string, body?: object) => Promise<Buffer>;
 
 /** The part of an import that is different for each publisher. `docs/ingestion.md` lists them. */
 export interface MetricSource {
@@ -10,7 +10,8 @@ export interface MetricSource {
    * Reads everything the publisher has for the metric, and leaves out the periods
    * it marks as missing.
    *
-   * @throws Error if a file cannot be read in full, or its unit is not the catalog's.
+   * @throws Error if the publisher refuses a request, if something it sent cannot be read in full,
+   * if its unit is not the catalog's, or if a setting that the source needs is missing.
    */
   read(download: Download): Promise<Observation[]>;
 }
