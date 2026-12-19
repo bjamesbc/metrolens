@@ -9,6 +9,7 @@ docker compose up -d --wait
 pnpm db:migrate
 pnpm ingest house-prices
 pnpm ingest treasury-yield
+pnpm ingest unemployment-rate   # needs BLS_API_KEY, see below
 ```
 
 It writes to the database in `DATABASE_URL`, by default the local one, and prints which one that is.
@@ -17,9 +18,9 @@ It writes to the database in `DATABASE_URL`, by default the local one, and print
 
 ```mermaid
 flowchart LR
-  publisher["Publisher's files"] --> download
+  publisher["Publisher's files or API"] --> download
   subgraph custom["Custom for each source"]
-    read["Read the files"] --> unit["Check the unit"]
+    read["Read what it sent"] --> unit["Check the unit"]
   end
   download["Download"] --> read
   unit --> check["Check the numbers"]
@@ -30,8 +31,8 @@ flowchart LR
 | Step | Shared or custom | Where |
 |---|---|---|
 | 1. Choose the source named in the command | Shared | `apps/ingestion/src/main.ts` |
-| 2. Download the files into memory, identified as MetroLens with a link to this repository | Shared. The addresses are custom | `apps/ingestion/src/download.ts` |
-| 3. Read the files into a place, a period and a value, and leave out what the publisher marks as missing | **Custom** | `apps/ingestion/src/<publisher>/` |
+| 2. Download the files, or ask the API, identified as MetroLens with a link to this repository | Shared. The addresses and the questions are custom | `apps/ingestion/src/download.ts` |
+| 3. Read what the publisher sent into a place, a period and a value, and leave out what the publisher marks as missing | **Custom** | `apps/ingestion/src/<publisher>/` |
 | 4. Check that the unit is the one in the metric catalog | **Custom** | `apps/ingestion/src/<publisher>/` |
 | 5. Check the numbers | Shared | `ImportObservations` in `packages/core` |
 | 6. Replace the stored numbers of the metric, in one transaction | Shared | `PostgresObservationStore` in `packages/db` |
@@ -58,16 +59,13 @@ So an incomplete file could delete good numbers, and the last check in step 5 pr
 
 | | House prices | 10-year Treasury yield | Unemployment rate |
 |---|---|---|---|
-| Status | **Built** | **Built** | Planned |
-| Command | `pnpm ingest house-prices` | `pnpm ingest treasury-yield` | not decided |
+| Command | `pnpm ingest house-prices` | `pnpm ingest treasury-yield` | `pnpm ingest unemployment-rate` |
 | Publisher | FHFA | Federal Reserve Board, H.15 | Bureau of Labor Statistics, LAUS |
-| Files | A CSV (4 MB) and an Excel file (87 KB) | A zip (4 MB) with one XML file that we read (71 MB) | Text files |
-| Places | Metros and divisions | The US | Metros |
+| Files | A CSV (4 MB) and an Excel file (87 KB) | A zip (4 MB) with one XML file that we read (71 MB) | The answers of its API (JSON) |
+| Places | Metros and divisions | The US | Metros and divisions |
 | Period in the file | Year and quarter | The Friday that ends the week. Stored as that week's Monday | Year and month |
-| Missing value | `-` | Status `ND`, `NA` or `NC`, with the value `-9999` | Not confirmed yet |
-| Unit check | 1995 Q1 is 100 for every area that has it, and the Excel file states `1995:Q1=100` | The series states `Percent:_Per_Year`, with a multiplier of 1 | The series id starts with `LAU` (not seasonally adjusted) and ends with `03` (unemployment rate) |
-
-The planned column is what we know from looking at the source. The pull request that builds the import confirms or corrects it, and adds a section below.
+| Missing value | `-` | Status `ND`, `NA` or `NC`, with the value `-9999` | `-` |
+| Unit check | 1995 Q1 is 100 for every area that has it, and the Excel file states `1995:Q1=100` | The series states `Percent:_Per_Year`, with a multiplier of 1 | BLS states for each series that it is the `unemployment rate`, `Not Seasonally Adjusted` |
 
 ### House prices (FHFA)
 
@@ -98,6 +96,22 @@ Code: `apps/ingestion/src/federal-reserve/treasury-yield.ts`
 - **Size:** on 2026-12-17 the file gave 3,389 weeks, from January 1962 to December 2026.
 
 **Before this runs on a schedule:** the Federal Reserve is closing its Data Download Program by July 1, 2027. It says that [the XML files stay on the release pages](https://www.federalreserve.gov/releases/h15/) for people who download them manually. We use that file. Check first that automated downloads of it are still fine.
+
+### Unemployment rate (BLS)
+
+Code: `apps/ingestion/src/bls/unemployment-rate.ts`
+
+- **The API, not the files.** BLS also publishes the data as files, but it refused our download, even with our name and a link to this repository. Its API is made for programs.
+- **It needs a key.** [Register](https://data.bls.gov/registrationEngine/) with an email address, and put the key in `.env` as `BLS_API_KEY`. BLS asks users to renew it every year. Never commit it.
+- **How we ask.** One request can have 50 series and 20 years, so an import takes 18 requests, and 27 from 2030. BLS allows 500 a day with a key. Without one it allows 25, which is not enough.
+- **The id of a series** is built from the list of places: `LAUMT043806000000003` is `LAU`, a metro (`MT`, or `DV` for a division), the state (`04`), the CBSA code (`38060`), six zeros and `03`. A metro in several states has the code of the first one in its name, except Davenport (Illinois) and Weirton (Ohio). On 2026-12-17 BLS had a series for all 430 places. If one of them has no series any more, the import stops. It also stops if BLS adds a message that we do not know to an answer, because that may mean it sent less than we asked for.
+- **Size:** on 2026-12-17 BLS had 189,460 numbers for 430 places, from January 1990 to October 2026.
+- **Months that BLS does not have.** They are left out, like every missing month:
+  - October 2025, for every place outside Puerto Rico. BLS says that this is due to the 2025 lapse in appropriations.
+  - March and April 2020, for the six metros in Puerto Rico.
+  - Ten months in 2005 and 2006, for New Orleans and Slidell, LA.
+  - 1990 to 1993, for Seattle, WA, Cleveland, OH and the Chicago division `16984`.
+- **The newest month is preliminary,** and BLS revises earlier ones. The next import replaces them. MetroLens does not store which numbers are preliminary.
 
 ## Adding a source
 

@@ -17,7 +17,7 @@ All housing data comes from publicly available sources (FHFA, BLS, Census, Feder
 | Metric | Source | Coverage | Frequency | Planned for |
 |---|---|---|---|---|
 | House price index | FHFA HPI, all-transactions (bulk files) | all metros, and the divisions of the 13 metros that have them | quarterly | launch |
-| Unemployment | BLS LAUS (bulk files) | all metros | monthly | launch |
+| Unemployment | BLS LAUS (API) | all metros and divisions | monthly | launch |
 | 10-year Treasury yield | Federal Reserve H.15 | national | weekly | launch |
 | 30-year mortgage rate | Freddie Mac survey | national | weekly | when permission is granted |
 | Building permits | Census Building Permits Survey | all metros | monthly | after launch |
@@ -143,7 +143,7 @@ The housing data is public, but the app stores a small amount of personal data: 
 - Monorepo and layout, Docker Compose, CI (install, build, typecheck, lint, test).
 - A spike proving one Zod schema can produce the REST validation, the Claude tool definition and the MCP tool schema.
 - Geography reference table for all MSAs with divisions; "Sun Belt 12" as the first metro set.
-- Ingestion for the three launch metrics from bulk files, run by hand. `docs/data-sources.md` with licence and attribution per source.
+- Ingestion for the three launch metrics, run by hand: from bulk files, and from the BLS API. `docs/data-sources.md` with licence and attribution per source.
 - `ListMetros`, `GetMetricSeries` and `CompareMetros` with tests.
 - Validated settings: each app reads its environment variables in one `config.ts`, checked with Zod at startup. Local defaults apply in development only; in production a missing setting stops the app with a clear message. A lint rule keeps `process.env` out of the rest of the code.
 - REST endpoints over the three handlers.

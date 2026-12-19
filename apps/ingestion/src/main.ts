@@ -3,6 +3,7 @@
 import { ImportObservations } from '@metrolens/core';
 import { PostgresObservationStore, withDatabase } from '@metrolens/db';
 
+import { unemploymentRate } from './bls/unemployment-rate.js';
 import { download } from './download.js';
 import { treasuryYield } from './federal-reserve/treasury-yield.js';
 import { housePrices } from './fhfa/house-prices.js';
@@ -11,6 +12,7 @@ import type { MetricSource } from './metric-source.js';
 const SOURCES = new Map<string, MetricSource>([
   ['house-prices', housePrices],
   ['treasury-yield', treasuryYield],
+  ['unemployment-rate', unemploymentRate],
 ]);
 
 const source = SOURCES.get(process.argv[2] ?? '');

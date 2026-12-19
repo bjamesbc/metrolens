@@ -66,7 +66,7 @@ Scope, the reasoning behind this design and the milestones are in [docs/roadmap.
 | `packages/core` | Domain and application layer. No framework imports. |
 | `packages/db` | Postgres tables and migrations (Drizzle), loading the list of metros and metrics, and storing the imported numbers. |
 | `apps/api` | NestJS adapter. So far a single `/health` endpoint. |
-| `apps/ingestion` | Downloads public data and stores it. So far house prices and the 10-year Treasury yield. |
+| `apps/ingestion` | Downloads public data and stores it. House prices, the unemployment rate and the 10-year Treasury yield. |
 | `apps/web` | React app (Vite). So far a shell that shows the API's health. |
 | `tooling` | Tests for repo-wide rules, such as the core import boundary. |
 | `compose.yaml` | Local Postgres with pgvector, and an opt-in run of the API image. |
