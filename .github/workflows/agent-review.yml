@@ -94,7 +94,7 @@ jobs:
       - name: Review
         id: claude
         if: steps.prepare.outputs.skip == ''
-        uses: anthropics/claude-code-action@ae68417a745a5df4b2124873632bd73a2255e6f6 # v1.0.259
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           # Uses a Claude subscription. Never add an API key to this workflow: it
           # would take priority over this token and bill every review.
