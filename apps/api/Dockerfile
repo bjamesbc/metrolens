@@ -9,7 +9,7 @@
 # Keep the major version in step with .nvmrc and @types/node.
 
 # ---- build: install everything, compile, then gather only what runs ---------
-FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 
 WORKDIR /repo
 
@@ -38,7 +38,7 @@ RUN pnpm --filter "@metrolens/api..." build
 RUN pnpm --filter @metrolens/api deploy --prod --legacy /out
 
 # ---- runtime: the small image that is deployed --------------------------------
-FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runtime
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app
